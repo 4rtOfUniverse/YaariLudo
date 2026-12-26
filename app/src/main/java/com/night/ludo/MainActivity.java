@@ -16,7 +16,9 @@ public class MainActivity extends Activity {
     web = new WebView(this); setContentView(web);
     WebSettings s = web.getSettings();
     s.setJavaScriptEnabled(true); s.setDomStorageEnabled(true); s.setMediaPlaybackRequiresUserGesture(false);
-    web.addJavascriptInterface(new Object(){ @JavascriptInterface public void say(String t){ tts.speak(t, TextToSpeech.QUEUE_ADD, null, "l"); } }, "Android");
+    web.addJavascriptInterface(new Object(){ @JavascriptInterface public void open(String u){ if(u.startsWith("https://")) startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(u))); }
+      @JavascriptInterface public void share(String x){ startActivity(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, x), "Share")); }
+      @JavascriptInterface public void say(String t){ tts.speak(t, TextToSpeech.QUEUE_ADD, null, "l"); } }, "Android");
     web.setWebViewClient(new WebViewClient(){
       @Override public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
         if (!"app.local".equals(r.getUrl().getHost())) return null;
