@@ -42,30 +42,31 @@ public class MainActivity extends Activity {
   @Override protected void onActivityResult(int q, int res, Intent d) {
     if (q == 2 && picker != null) { picker.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(res, d)); picker = null; }
   }
-  private void status(String t) { runOnUiThread(() -> web.evaluateJavascript("upd.textContent='" + t + "'", null)); }
+  private void status(String t, boolean fail) { runOnUiThread(() -> web.evaluateJavascript("updStatus('" + t + "'," + fail + ")", null)); }
   private void install(String url) {
     try {
       java.net.HttpURLConnection c = (java.net.HttpURLConnection) new java.net.URL(url).openConnection();
+      c.setConnectTimeout(15000); c.setReadTimeout(20000);
       if (c.getResponseCode() != 200) throw new java.io.IOException();
       PackageInstaller pi = getPackageManager().getPackageInstaller();
       int id = pi.createSession(new PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL));
       try (PackageInstaller.Session ses = pi.openSession(id)) {
         try (java.io.InputStream in = c.getInputStream(); java.io.OutputStream out = ses.openWrite("apk", 0, -1)) {
           byte[] buf = new byte[65536]; long done = 0, total = c.getContentLength(); int n, last = -1;
-          while ((n = in.read(buf)) > 0) { out.write(buf, 0, n); done += n; int p = total > 0 ? (int) (done * 100 / total) : 0; if (p != last) { last = p; status("Download " + p + "%"); } }
+          while ((n = in.read(buf)) > 0) { out.write(buf, 0, n); done += n; int p = total > 0 ? (int) (done * 100 / total) : 0; if (p != last) { last = p; status("Download " + p + "%", false); } }
           ses.fsync(out);
         }
         Intent back = new Intent(this, MainActivity.class).setAction("INSTALL");
         ses.commit(PendingIntent.getActivity(this, 0, back, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_MUTABLE).getIntentSender());
       }
-    } catch (Exception e) { status("Download fail, dobara dabao"); }
+    } catch (Exception e) { status("Download fail, dobara dabao", true); }
   }
   @Override protected void onNewIntent(Intent i) {
     super.onNewIntent(i);
     if (!"INSTALL".equals(i.getAction())) return;
     int st = i.getIntExtra(PackageInstaller.EXTRA_STATUS, -999);
-    if (st == PackageInstaller.STATUS_PENDING_USER_ACTION) startActivity((Intent) i.getParcelableExtra(Intent.EXTRA_INTENT));
-    else if (st != PackageInstaller.STATUS_SUCCESS) status("Install nahi hua, dobara dabao");
+    if (st == PackageInstaller.STATUS_PENDING_USER_ACTION) { status("Install nahi hua to dobara dabao", true); startActivity((Intent) i.getParcelableExtra(Intent.EXTRA_INTENT)); }
+    else if (st != PackageInstaller.STATUS_SUCCESS) status("Install nahi hua, dobara dabao", true);
   }
   @Override public void onBackPressed() { web.evaluateJavascript("goBack()", null); }
   @Override protected void onDestroy() { tts.shutdown(); web.destroy(); super.onDestroy(); }
