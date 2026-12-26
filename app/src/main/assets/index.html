@@ -31,7 +31,7 @@ img{width:48px;height:48px;border-radius:50%;background:#fff;border:3px solid va
 .p.turn{opacity:1;background:var(--c);animation:beat .9s ease-in-out infinite alternate}@keyframes beat{to{transform:scale(1.06)}}.off{display:block;background:#e0233f;border-radius:8px;font-size:10px}
 .many .seat,.many .seat.rt{flex-direction:column;gap:3px}.many .p{width:19vw;max-width:80px}.many .p img{width:32px;height:32px}.many .die{width:40px;height:40px}
 .die{width:min(15vw,62px);height:min(15vw,62px);padding:4px;border-radius:17px;display:grid;place-items:center;background:#8d86b5;transition:transform .2s var(--pop)}.die>b{width:100%;height:100%;border-radius:13px;background:#cdc9e2;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:5px}
-.die i{width:72%;aspect-ratio:1;border-radius:50%;place-self:center}.die i.d{background:var(--ink)}.die>b.q{display:grid;place-items:center;font-size:26px;color:var(--ink)}
+.die i{width:72%;aspect-ratio:1;border-radius:50%;place-self:center}.die i.d{background:var(--ink)}.die.new>b{opacity:.55}.die.on.new>b{opacity:1}.die.wait>b{animation:wig 1s ease-in-out infinite}@keyframes wig{20%{transform:rotate(-12deg)}40%{transform:rotate(12deg)}60%{transform:none}}
 .die.on{background:conic-gradient(#3ee878 calc(var(--t,1)*360deg),#e0233f 0);transform:scale(1.1)}.die.on>b{background:#fff}.die.roll>b{animation:roll .5s var(--ease)}@keyframes roll{50%{transform:rotate(360deg) scale(1.25)}to{transform:rotate(720deg)}}
 #game.on{min-height:calc(100vh - 24px);justify-content:space-between;gap:8px}
 #board{position:relative;width:min(94vw,440px,calc(100vh - 330px));aspect-ratio:1;box-shadow:0 0 0 5px var(--gold),0 16px 34px #000a;animation:pop .45s var(--pop)}#board svg{display:block;width:100%;height:100%}
@@ -287,8 +287,8 @@ function render(){const reset=S.talk||S.g!==curG;if(reset){curG=S.g;els.forEach(
   [pt,pb].forEach(row=>{row.innerHTML='';seat.filter(q=>q.top==(row==pt)).forEach(({i,x})=>{const w=document.createElement('div');w.className='seat'+(x>.3?' rt':'');row.append(w);
    const p=S.players[i],d=document.createElement('div');d.className='p'+(i==S.turn?' turn':'');d.dataset.id=p.id;d.style.setProperty('--c',`var(--${COL[p.color]})`);const im=new Image();im.src=p.pic.startsWith('data:image/')?p.pic:avatar(p.id);d.onclick=()=>view(i);d.append(im,i==mine&&S.code!='LOCAL'?'Aap':p.name);
    if(!online(p.id))d.insertAdjacentHTML('beforeend','<span class="off">OFFLINE 🤖</span>');
-   const wait=i==S.turn&&!S.rolled&&S.win===null,f=(S.faces||[])[i],on=f?[[4],[0,8],[0,4,8],[0,2,6,8],[0,2,4,6,8],[0,2,3,5,6,8]][f-1]:[],die=document.createElement('div');die.className='die'+(i==S.turn&&S.players.length==S.n?' on':'')+(i==S.by&&rollV==S.v?' roll':'');
-   die.innerHTML=wait||!f?'<b class="q">?</b>':'<b>'+[0,1,2,3,4,5,6,7,8].map(x=>`<i class="${on.includes(x)?'d':''}"></i>`).join('')+'</b>';die.onclick=()=>i==mine&&i==S.turn&&!S.rolled&&send({t:'roll'});w.append(d,die)})})}
+   const wait=i==S.turn&&!S.rolled&&S.win===null,has=(S.faces||[])[i],f=has||6,on=f?[[4],[0,8],[0,4,8],[0,2,6,8],[0,2,4,6,8],[0,2,3,5,6,8]][f-1]:[],die=document.createElement('div');die.className='die'+(i==S.turn&&S.players.length==S.n?' on':'')+(i==S.by&&rollV==S.v?' roll':'');
+   die.innerHTML='<b>'+[0,1,2,3,4,5,6,7,8].map(x=>`<i class="${on.includes(x)?'d':''}"></i>`).join('')+'</b>';if(wait&&S.players.length==S.n)die.classList.add('wait');if(!has)die.classList.add('new');die.onclick=()=>i==mine&&i==S.turn&&!S.rolled&&send({t:'roll'});w.append(d,die)})})}
  if(S.void)setTimeout(()=>info.textContent='Teesra 6 cancel! 🚫');info.textContent=S.win!==null?S.players[S.win].name+' jeet gaya! 🏆':S.players.length<S.n?`Room code ${S.code}: ${S.players.length}/${S.n} aaye`:S.turn==mine&&S.code!='LOCAL'?'Aapki baari':S.players[S.turn].name+' ki baari';
  
  S.tok.forEach((ts,i)=>ts.forEach((v,k)=>{const id=i*4+k,c=S.players[i].color;let e=els[id];
