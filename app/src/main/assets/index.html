@@ -27,14 +27,33 @@ img{width:48px;height:48px;border-radius:50%;background:#fff;border:3px solid va
 #splash{z-index:20;background:#160b3f;animation:bye .4s 1.8s forwards}@keyframes bye{to{opacity:0;visibility:hidden}}
 #pimg{width:min(100%,300px);height:auto;aspect-ratio:1;border-radius:18px}
 </style>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap" rel="stylesheet">
+<style>
+*{font-family:'Baloo 2',sans-serif}
+body{background:#10236f;overflow-x:hidden}
+body::before{content:'';position:fixed;left:-75vmax;top:calc(30vh - 125vmax);width:250vmax;height:250vmax;background:repeating-conic-gradient(#ffffff0d 0 8deg,transparent 0 20deg);animation:turn 60s linear infinite;z-index:-1}@keyframes turn{to{transform:rotate(360deg)}}
+button:not(#dice){position:relative;overflow:hidden;border:0;border-radius:18px;font-weight:800;box-shadow:0 0 0 3px #ffffffd0,0 7px 0 3px var(--d),0 14px 18px #0008,inset 0 -5px 8px #0003,inset 0 6px 6px #fff6;margin:3px 3px 8px}
+button:not(#dice)::before{content:'';position:absolute;top:0;bottom:0;width:30px;left:-60px;background:#fff8;transform:skewX(-20deg);animation:shine 3s infinite}@keyframes shine{40%,100%{left:120%}}
+button:not(#dice):active{transform:translateY(6px) scale(.95);box-shadow:0 0 0 3px #fff,0 1px 0 3px var(--d)}
+.rip{position:absolute;width:20px;height:20px;margin:-10px;border-radius:50%;background:#fff9;pointer-events:none;animation:rip .5s forwards}@keyframes rip{to{transform:scale(14);opacity:0}}
+.hero{position:relative;width:240px;height:170px;perspective:600px}
+.cube{position:absolute;left:80px;top:40px;width:80px;height:80px;transform-style:preserve-3d;animation:cube 7s linear infinite}@keyframes cube{to{transform:rotateX(360deg) rotateY(720deg)}}
+.cube i{position:absolute;inset:0;border-radius:14px;background:radial-gradient(#d5223b 17%,#fff 19%) 0 0/50% 50%,#fff;border:2px solid #ccd}
+.cube i:nth-child(1){transform:translateZ(40px)}.cube i:nth-child(2){transform:rotateY(180deg) translateZ(40px)}.cube i:nth-child(3){transform:rotateY(90deg) translateZ(40px)}.cube i:nth-child(4){transform:rotateY(-90deg) translateZ(40px)}.cube i:nth-child(5){transform:rotateX(90deg) translateZ(40px)}.cube i:nth-child(6){transform:rotateX(-90deg) translateZ(40px)}
+.pin{position:absolute;width:38px;height:38px;border-radius:50% 50% 50% 0;rotate:-45deg;background:radial-gradient(#fff 28%,var(--c) 31%);box-shadow:-4px 6px 8px #0007;animation:float 2s ease-in-out infinite alternate}@keyframes float{to{translate:0 -18px}}
+h1{letter-spacing:1px;text-shadow:0 3px 0 #8a5200,0 8px 14px #0009}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:min(100%,340px)}.tiles button{font-size:19px;padding:14px 6px;line-height:1.25;animation:rise .5s backwards}.tiles button span{display:block;font-size:46px;animation:float 1.4s ease-in-out infinite alternate}.tiles .wide{grid-column:span 2}@keyframes rise{from{opacity:0;translate:0 60px}}
+</style>
 <div id="splash" class="ov"><div class="logo"><b style="--c:var(--b)">L</b><b style="--c:var(--r)">U</b><b style="--c:var(--g)">D</b><b style="--c:#f59b00">O</b></div><h1>Yaari Ludo</h1></div>
 <section id="home" class="on"><div class="top"><div class="chip" onclick="profile()"><img id="me"><span id="who">Profile</span></div><div class="chip" onclick="gh('https://github.com/ixrrohitt')">@ixrrohitt</div></div>
-<button id="upd" class="red" hidden>🚀 Naya update download karo</button><div class="logo"><b style="--c:var(--b)">L</b><b style="--c:var(--r)">U</b><b style="--c:var(--g)">D</b><b style="--c:#f59b00">O</b></div><h1>Yaari Ludo</h1>
-<button class="big green" onclick="choose(0)">👫 Room banao</button><button class="big" onclick="joinbox.hidden=false">🔑 Room join karo</button><button class="big blue" onclick="choose(1)">🤖 Computer se khelo</button>
+<button id="upd" class="red" hidden>🚀 Naya update download karo</button>
+<div class="hero"><div class="cube"><i></i><i></i><i></i><i></i><i></i><i></i></div><b class="pin" style="--c:var(--r);left:10px;top:30px"></b><b class="pin" style="--c:var(--g);right:10px;top:30px;animation-delay:-.5s"></b><b class="pin" style="--c:var(--b);left:30px;top:120px;animation-delay:-1s"></b><b class="pin" style="--c:var(--y);right:30px;top:120px;animation-delay:-1.5s"></b></div>
+<h1>Yaari Ludo</h1>
+<div class="tiles"><button class="green" onclick="choose(0)"><span>👫</span>Room banao</button><button style="animation-delay:.1s" onclick="joinbox.hidden=false"><span>🔑</span>Join karo</button><button class="blue wide" style="animation-delay:.2s" onclick="choose(1)"><span>🤖</span>Computer se khelo</button></div>
 <div id="joinbox" class="ov" hidden><div class="card"><h2>Room join karo</h2><input id="code_" placeholder="Room code" inputmode="numeric" maxlength="6"><div class="row"><button class="red" onclick="joinbox.hidden=true">Wapas</button><button class="green" onclick="join()">Join</button></div></div></div>
 <div id="pick" class="ov" hidden><div class="card"><h2>Kitne players?</h2><div class="row"><button class="green" onclick="count(2)">2</button><button class="blue" onclick="count(3)">3</button><button onclick="count(4)">4</button></div><button class="red" onclick="pick.hidden=true">Wapas</button></div></div>
 <div id="stats" class="ov" hidden><div class="card"><img id="me2" style="width:130px;height:130px" onclick="file.click()"><span>Photo badalne ke liye tap karo</span><input id="file" type="file" accept="image/*" hidden><input id="nm" placeholder="Apna naam" maxlength="12"><div id="nums"></div><button class="green" onclick="saveProfile()">Save</button></div></div></section>
-<section id="game"><div class="top"><button class="red" onclick="goBack()">✕</button><div class="chip" id="info">Connect ho raha hai…</div></div><div id="players"></div><div id="board"></div>
+<section id="game"><div class="top"><button class="red" onclick="goBack()">✕</button><button class="blue" id="snd" onclick="mute()">🔊</button><div class="chip" id="info">Connect ho raha hai…</div></div><div id="players"></div><div id="board"></div>
 <div class="row"><button id="dice" onclick="send({t:'roll'})"></button><button class="net blue" id="mic" onclick="toggleMic()">🔇 Mic off</button></div>
 <div id="log" class="net"></div><div class="row net"><input id="msg" placeholder="Message likho"><button class="green" onclick="chat()">Send</button></div>
 <div id="lobby" class="ov" hidden><div class="card"><h2>Room code</h2><h1 id="rc"></h1><button class="green" onclick="invite()">📤 Dosto ko bhejo</button><div id="slots" class="row"></div><button class="red" onclick="goBack()">Bahar niklo</button></div></div>
@@ -58,8 +77,12 @@ let peekId,lastPub=0,ac;
 function view(i){const p=S.players[i],t=p.stat;peekId=p.id;pimg.src=p.id==me_?localStorage.full||pic:p.pic.startsWith('data:image/')?p.pic:DEF;pname.textContent=p.name;
  pnums.textContent=t?`Jeete ${+t.won} | Haare ${+t.lost} | Goti kaati ${+t.kills} | Goti kati ${+t.cut}`:'Computer player';peek.hidden=false;if(p.id!=me_&&t)pub({t:'pic?',to:p.id})}
 function goBack(){const o=[quit,peek,joinbox,pick,window.stats].find(x=>!x.hidden);if(o)o.hidden=true;else if(game.className)quit.hidden=false;else window.Android&&Android.quit()}
-function sfx(k){ac=ac||new AudioContext();ac.resume();const tone=(f,at,len,type)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+at;o.type=type;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f/2,t+len);g.gain.setValueAtTime(.25,t);g.gain.exponentialRampToValueAtTime(.001,t+len);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+len)};
- if(k=='roll')for(let i=0;i<7;i++)tone(180+Math.random()*500,i*.065,.05,'square');else tone(720,0,.09,'triangle')}
+function sfx(k){if(localStorage.mute)return;ac=ac||new AudioContext();ac.resume();const t=ac.currentTime,play=(src,at,len,vol)=>{const g=ac.createGain();g.gain.setValueAtTime(0,t+at);g.gain.linearRampToValueAtTime(vol,t+at+.005);g.gain.exponentialRampToValueAtTime(.001,t+at+len);src.connect(g).connect(ac.destination);src.start(t+at);src.stop(t+at+len)};
+ if(k=='roll')[0,.08,.15,.24,.36].forEach(at=>{const buf=ac.createBuffer(1,ac.sampleRate*.04,ac.sampleRate),d=buf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length)**3;const n=ac.createBufferSource(),fl=ac.createBiquadFilter();n.buffer=buf;fl.type='lowpass';fl.frequency.value=1400;n.connect(fl);play({connect:x=>fl.connect(x),start:w=>n.start(w),stop:w=>n.stop(w)},at,.04,.35)});
+ else{const o=ac.createOscillator();o.frequency.setValueAtTime(330,t);o.frequency.exponentialRampToValueAtTime(220,t+.07);play(o,0,.08,.08)}}
+function mute(){localStorage.mute=localStorage.mute?'':'1';snd.textContent=localStorage.mute?'🔇':'🔊'}
+if(localStorage.mute)snd.textContent='🔇';
+addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(!b||b.id=='dice')return;const r=b.getBoundingClientRect(),x=document.createElement('i');x.className='rip';x.style.left=e.clientX-r.left+'px';x.style.top=e.clientY-r.top+'px';b.append(x);setTimeout(()=>x.remove(),500)});
 const rot=([x,y],n)=>{while(n--)[x,y]=[14-y,x];return[x,y]};
 const base=[[1,6],[2,6],[3,6],[4,6],[5,6],[6,5],[6,4],[6,3],[6,2],[6,1],[6,0],[7,0],[8,0]];
 const TRACK=[0,1,2,3].flatMap(n=>base.map(c=>rot(c,n)));
