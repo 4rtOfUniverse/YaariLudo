@@ -18,6 +18,7 @@ public class MainActivity extends Activity {
     s.setJavaScriptEnabled(true); s.setDomStorageEnabled(true); s.setMediaPlaybackRequiresUserGesture(false);
     web.addJavascriptInterface(new Object(){ @JavascriptInterface public void open(String u){ if(u.startsWith("https://")) startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(u))); }
       @JavascriptInterface public void share(String x){ startActivity(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, x), "Share")); }
+      @JavascriptInterface public void quit(){ finish(); }
       @JavascriptInterface public void say(String t){ tts.speak(t, TextToSpeech.QUEUE_ADD, null, "l"); } }, "Android");
     web.setWebViewClient(new WebViewClient(){
       @Override public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
@@ -37,5 +38,6 @@ public class MainActivity extends Activity {
   @Override protected void onActivityResult(int q, int res, Intent d) {
     if (q == 2 && picker != null) { picker.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(res, d)); picker = null; }
   }
+  @Override public void onBackPressed() { web.evaluateJavascript("goBack()", null); }
   @Override protected void onDestroy() { tts.shutdown(); web.destroy(); super.onDestroy(); }
 }
