@@ -37,7 +37,7 @@ img{width:48px;height:48px;border-radius:50%;background:#fff;border:3px solid va
 #board{position:relative;width:min(94vw,440px,calc(100vh - 330px));aspect-ratio:1;box-shadow:0 0 0 5px var(--gold),0 16px 34px #000a;animation:pop .45s var(--pop)}#board svg{display:block;width:100%;height:100%}
 .t{position:absolute;left:0;top:0;width:var(--u);height:var(--u);z-index:2;transition:transform .17s var(--ease);will-change:transform}.t svg{position:absolute;left:-5%;bottom:10%;width:110%;height:150%;overflow:visible}
 .t.can{z-index:3}.t.can svg{animation:jump .42s ease-in-out infinite alternate}@keyframes jump{to{transform:translateY(-28%)}}
-.leg{transform-origin:10px 20px;transition:transform .3s}.up{transition:transform .3s}.t.sit .up{transform:translateY(5px)}.t.sit .leg{transform:translateY(3px) rotate(75deg)}.t.sit .leg.r{transform:translateY(3px) rotate(-75deg)}.t.stand svg{transform-origin:bottom;animation:stand .45s}@keyframes stand{0%{transform:scaleY(.6)}60%{transform:scaleY(1.2)}}.t.kick{z-index:6}.t.kick .r{animation:kick .35s 2 alternate}@keyframes kick{to{transform:rotate(-95deg)}}
+.leg{transform-origin:10px 20px;transition:transform .3s}.tup{transition:transform .3s}.t.tsit:not(.can) .tup{transform:translateY(5px)}.t.tsit:not(.can) .leg{transform:translateY(3px) rotate(75deg)}.t.tsit:not(.can) .leg.r{transform:translateY(3px) rotate(-75deg)}.t.tstand svg{transform-origin:bottom;animation:stand .45s}@keyframes stand{0%{transform:scaleY(.6)}60%{transform:scaleY(1.2)}}.t.kick{z-index:6}.t.kick .r{animation:kick .35s 2 alternate}@keyframes kick{to{transform:rotate(-95deg)}}
 .t.fly{z-index:5;transition:transform .8s .25s cubic-bezier(.4,-.6,.5,1.2)}.t.fly svg{animation:fly .8s .25s}@keyframes fly{50%{transform:scale(2.2) rotate(540deg)}to{transform:rotate(1080deg)}}
 .solo .net{display:none}.bar{width:min(96vw,440px);justify-content:flex-start}
 .fx{position:fixed;top:-12px;width:9px;height:14px;z-index:10;animation:fall 2.5s linear forwards}@keyframes fall{to{transform:translateY(105vh) rotate(900deg)}}
@@ -58,6 +58,8 @@ img{width:48px;height:48px;border-radius:50%;background:#fff;border:3px solid va
 .sq b{position:absolute;inset:0;display:grid;place-items:center;font-size:84px;animation:drop .6s .35s var(--pop) backwards;will-change:transform}@keyframes drop{from{opacity:0;transform:translateY(-120px) rotate(-360deg)}}
 #splash h1 span{display:inline-block;white-space:pre;animation:enter .35s var(--ease) backwards}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important}}
+@media(max-height:760px){.hero{zoom:.65}}
+@media(max-height:700px){#home.on{gap:8px}.tiles button{min-height:76px}.tiles button span{font-size:28px}.tiles .wide{min-height:56px}}
 </style>
 <div id="splash" class="ov"><div class="sq"><i style="--c:var(--r);--x:-60vw;--y:-40vh"></i><i style="--c:var(--g);--x:60vw;--y:-40vh"></i><i style="--c:var(--b);--x:-60vw;--y:40vh"></i><i style="--c:var(--y);--x:60vw;--y:40vh"></i><b>🎲</b></div><h1></h1></div>
 <section id="home" class="on"><div class="top"><div class="chip" onclick="profile()"><img id="me"><span id="who">Profile</span></div><div class="chip" onclick="gh('https://github.com/ixrrohitt')">@ixrrohitt</div></div>
@@ -66,7 +68,7 @@ img{width:48px;height:48px;border-radius:50%;background:#fff;border:3px solid va
 <h1>Yaari Ludo</h1>
 <div class="tiles"><button class="green" onclick="choose(0)"><span>👫</span>Room banao</button><button style="animation-delay:.1s" onclick="joinbox.hidden=false"><span>🔑</span>Join karo</button><button class="green wide" onclick="talkRoom()"><span>🎙️</span>Talking area</button><button style="animation-delay:.2s" onclick="choose(2)"><span>🤝</span>Ek phone pe</button><button class="blue" style="animation-delay:.2s" onclick="choose(1)"><span>🤖</span>Computer se khelo</button></div>
 <button id="chk" class="blue" onclick="check(1)">🔄 Update check karo</button>
-<small id="users"></small>
+<small id="users">📱 Active players: …</small>
 <div id="joinbox" class="ov" hidden><div class="card"><h2>Room join karo</h2><input id="code_" placeholder="Room code" inputmode="numeric" maxlength="6"><div id="jmsg"></div><div class="row"><button class="red" onclick="joinbox.hidden=true">Wapas</button><button class="green" onclick="join()">Join</button></div></div></div>
 <div id="pick" class="ov" hidden><div class="card"><h2>Kitne players?</h2><div class="row"><button class="green" onclick="count(2)">2</button><button class="blue" onclick="count(3)">3</button><button onclick="count(4)">4</button><button class="green" onclick="count(5)">5</button><button class="blue" onclick="count(6)">6</button></div><button class="red" onclick="pick.hidden=true">Wapas</button></div></div>
 <div id="stats" class="ov" hidden><div class="card"><img id="me2" style="width:130px;height:130px" onclick="file.click()"><span>Photo badalne ke liye tap karo</span><input id="file" type="file" accept="image/*" hidden><input id="nm" placeholder="Apna naam" maxlength="12"><div id="nums"></div><button class="green" onclick="saveProfile()">Save</button></div></div></section>
@@ -204,7 +206,7 @@ function sync(ev){S.v++;S.at=S.live=Date.now();got=Date.now();pub({t:'state',S,e
 function send(a){if(S&&S.code=='LOCAL')return act(a,S.turn);if(!S||mine<0)return;leader()?act(a,mine):pub({t:'act',a,v:S.v})}
 let R=0,rollV,probing=false,iv=[];
 function avatar(id){let n=0;for(const c of id)n+=c.charCodeAt(0);return 'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect width="40" height="40" fill="hsl(${n*47%360},70%,60%)"/><text x="20" y="30" font-size="28" text-anchor="middle">${['🐼','🦁','🐯','🦊','🐵','🐸','🐨','🐰','🐶','🐱'][n%10]}</text></svg>`)}
-const MAN='<svg viewBox="0 0 20 28" stroke="#1b1030" stroke-width=".8"><g class="leg"><rect x="6" y="19" width="3.4" height="8" rx="1.5" fill="#33244f"/></g><g class="leg r"><rect x="10.6" y="19" width="3.4" height="8" rx="1.5" fill="#33244f"/></g><g class="up"><rect x="4.5" y="12" width="11" height="10" rx="4" fill="var(--c)"/><circle cx="10" cy="8" r="6.5" fill="#ffd2a6"/><path d="M3.3 7.5Q4 0 10 .8T16.7 7.5Z" fill="var(--c)"/><path d="M7.6 9v1.2M12.4 9v1.2" stroke-width="1.4" stroke-linecap="round"/><path d="M8 12q2 1.6 4 0" fill="none"/></g></svg>';
+const MAN='<svg viewBox="0 0 20 28" stroke="#1b1030" stroke-width=".8"><g class="leg"><rect x="6" y="19" width="3.4" height="8" rx="1.5" fill="#33244f"/></g><g class="leg r"><rect x="10.6" y="19" width="3.4" height="8" rx="1.5" fill="#33244f"/></g><g class="tup"><rect x="4.5" y="12" width="11" height="10" rx="4" fill="var(--c)"/><circle cx="10" cy="8" r="6.5" fill="#ffd2a6"/><path d="M3.3 7.5Q4 0 10 .8T16.7 7.5Z" fill="var(--c)"/><path d="M7.6 9v1.2M12.4 9v1.2" stroke-width="1.4" stroke-linecap="round"/><path d="M8 12q2 1.6 4 0" fill="none"/></g></svg>';
 function kick(h,e){play('kill');const a=[[h,'kick'],[e,'fly']];a.forEach(([x,c])=>x&&x.classList.add(c));setTimeout(()=>a.forEach(([x,c])=>x&&x.classList.remove(c)),1200)}
 function say(id,x){const p=all().find(p=>p.id==id);if(!p)return;const l=document.createElement('div'),h=document.createElement('small'),t=document.createElement('p'),im=new Image();l.className='msg'+(id==me_?' my':'');h.textContent=id==me_?'Aap':p.name;im.src=p.pic.startsWith('data:image/')?p.pic:avatar(p.id);t.append(h,x);l.append(im,t);log.append(l);log.scrollTop=1e6;tlog.append(l.cloneNode(true));tlog.scrollTop=1e6;
  const c=document.querySelector(`${talk.hidden?'.seats':'#tm'} [data-id="${CSS.escape(id)}"]`);if(id==me_&&(!sheet.hidden||!c)||!talk.hidden)return;const r=c?c.getBoundingClientRect():{left:20,top:60,bottom:60},b=document.createElement('div');b.className='bub';b.textContent=x;document.body.append(b);
@@ -302,11 +304,11 @@ function render(){const reset=S.talk||S.g!==curG;if(reset){curG=S.g;els.forEach(
  if(S.void)setTimeout(()=>info.textContent='Teesra 6 cancel! 🚫');info.textContent=S.win!==null?S.players[S.win].name+' jeet gaya! 🏆':S.players.length<S.n?`Room code ${S.code}: ${S.players.length}/${S.n} aaye`:S.turn==mine&&S.code!='LOCAL'?'Aapki baari':S.players[S.turn].name+' ki baari';
  
  S.tok.forEach((ts,i)=>ts.forEach((v,k)=>{const id=i*4+k,c=S.players[i].color;let e=els[id];
-  if(!e){e=els[id]=document.createElement('div');e.className='t';e.style.setProperty('--c',`var(--${COL[c]})`);e.cur=v;e.c=c;e.k=k;e.innerHTML=MAN;e.classList.toggle('sit',rest(c,v));e.onclick=()=>(S.code!='LOCAL'||i==S.turn)&&send({t:'move',k});board.append(e);put(e,c,v,k)}
+  if(!e){e=els[id]=document.createElement('div');e.className='t';e.style.setProperty('--c',`var(--${COL[c]})`);e.cur=v;e.c=c;e.k=k;e.innerHTML=MAN;e.classList.toggle('tsit',rest(c,v));e.onclick=()=>(S.code!='LOCAL'||i==S.turn)&&send({t:'move',k});board.append(e);put(e,c,v,k)}
   e.classList.toggle('can',i==mine&&i==S.turn&&S.rolled&&S.win===null&&can(i,k));
   e.to=v;if(!timers[id]&&e.cur!=v)timers[id]=setInterval(()=>{const v=e.to;if(e.cur==v){clearInterval(timers[id]);timers[id]=0;return}
-   if(e.by!=null&&v<0){const h=els[e.by];if(h&&h.cur!=h.to)return;e.by=null;kick(h,e)}if(e.cur<0&&v>=0){e.up=(e.up||0)+1;if(e.up<3){e.classList.remove('sit');e.classList.add('stand');return}}
-   e.up=0;e.classList.remove('sit');const from=e.cur;e.cur=step(e.cur,v);put(e,c,e.cur,k);if(e.cur!=v)return;e.classList.remove('stand');const sit=()=>e.cur==e.to&&e.classList.toggle('sit',rest(c,e.cur));v<0||from<0?setTimeout(sit,v<0?1100:700):sit();if(v>=0)stop(c,v)&&from>=0?stopSound():sfx('hop')},180)}))}
+   if(e.by!=null&&v<0){const h=els[e.by];if(h&&h.cur!=h.to)return;e.by=null;kick(h,e)}if(e.cur<0&&v>=0){e.up=(e.up||0)+1;if(e.up<3){e.classList.remove('tsit');e.classList.add('tstand');return}}
+   e.up=0;e.classList.remove('tsit');const from=e.cur;e.cur=step(e.cur,v);put(e,c,e.cur,k);if(e.cur!=v)return;e.classList.remove('tstand');const sit=()=>e.cur==e.to&&e.classList.toggle('tsit',rest(c,e.cur));v<0||from<0?setTimeout(sit,v<0?1100:700):sit();if(v>=0)stop(c,v)&&from>=0?stopSound():sfx('hop')},180)}))}
 function put(e,c,p,k){e.pos=xy(c,p,k);layout()}
 function layout(){const g={};els.forEach(e=>e&&e.pos&&(g[e.pos]=g[e.pos]||[]).push(e));
  Object.values(g).forEach(a=>{const n=a.length,cols=n<2?1:n<5?2:3,rows=Math.ceil(n/cols),z=[1,.62,.45][cols-1];
@@ -315,7 +317,7 @@ function layout(){const g={};els.forEach(e=>e&&e.pos&&(g[e.pos]=g[e.pos]||[]).pu
 code_.value=localStorage.room||'';who.textContent=nm.value||'Profile';
 check();
 // active installs: har phone ka record 7 din app na khule to apne aap hat jata hai
-{const ids=new Set();BROKERS.forEach(u=>{const n=mqtt.connect(u,{protocolVersion:5,reconnectPeriod:0,connectTimeout:6000});
+{const ids=new Set();setTimeout(()=>ids.size||(users.textContent='📱 Count load nahi hua'),15000);BROKERS.forEach(u=>{const n=mqtt.connect(u,{protocolVersion:5,reconnectPeriod:3000,connectTimeout:6000});
 n.on('message',t=>{ids.add(t.split('/')[1]);users.textContent=`📱 ${ids.size} active player${ids.size>1?'s':''}`});
 n.on('connect',()=>n.publish(`yaariludo_live/${me_}`,'1',{qos:1,retain:true,properties:{messageExpiryInterval:604800}},()=>n.subscribe('yaariludo_live/+')));
 n.on('error',()=>{});setTimeout(()=>n.end(true),20000)})}
