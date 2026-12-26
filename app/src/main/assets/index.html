@@ -60,8 +60,27 @@ img{width:48px;height:48px;border-radius:50%;background:#fff;border:3px solid va
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important}}
 @media(max-height:760px){.hero{zoom:.65}}
 @media(max-height:700px){#home.on{gap:8px}.tiles button{min-height:76px}.tiles button span{font-size:28px}.tiles .wide{min-height:56px}}
+/* game look */
+h1{font-size:42px;text-shadow:0 2px 0 #c98400,0 4px 0 #9a5b00,0 6px 0 #6d3f00,0 12px 18px #000a}
+button{border-radius:20px;border:2px solid #ffffff66;box-shadow:0 6px 0 var(--d),0 12px 18px #0007,inset 0 2px 0 #fff9,inset 0 -8px 14px #0002;transition:transform .09s,box-shadow .09s,opacity .2s}
+button:active{transform:translateY(5px);box-shadow:0 1px 0 var(--d),0 4px 8px #0007,inset 0 2px 0 #fff9}
+button::before{content:'';position:absolute;left:7px;right:7px;top:3px;height:36%;border-radius:14px 14px 40% 40%;background:linear-gradient(#fff7,#fff1);pointer-events:none}
+.tiles button span{filter:drop-shadow(0 4px 2px #0006)}
+.chip{background:linear-gradient(#ffffff30,#ffffff10);box-shadow:inset 0 1px 0 #fff6,0 6px 14px #0006}
+.card,.chat{border:3px solid var(--gold);box-shadow:0 0 0 5px #7d4c24,0 24px 60px #000c}
+.p{background:linear-gradient(#ffffff2e,#ffffff0d);box-shadow:0 5px 10px #0006}
+#board{box-shadow:0 0 0 5px #e0a45f,0 0 0 9px #8a5427,0 7px 0 9px #52300f,0 22px 34px #000c}
+.t::after{content:'';position:absolute;left:16%;right:16%;bottom:2%;height:22%;border-radius:50%;background:#0005;z-index:-1}
+.die{--s:min(15vw,62px);--z:calc(var(--s)/2 - 4px);perspective:320px}.many .die{--s:40px}
+.die>b,.die.on>b,.die.new>b{display:block;position:relative;padding:0;background:none;opacity:1;transform-style:preserve-3d;animation:none!important}
+.die u{position:absolute;inset:0;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:11%;border-radius:22%;background:radial-gradient(circle at 30% 25%,#fff 40%,#d9d4f0);box-shadow:inset 0 0 0 1px #aaa3cf;backface-visibility:hidden;text-decoration:none}
+.die u:nth-child(1){transform:translateZ(var(--z))}.die u:nth-child(2){transform:rotateX(90deg) translateZ(var(--z))}.die u:nth-child(3){transform:rotateY(90deg) translateZ(var(--z))}.die u:nth-child(4){transform:rotateY(-90deg) translateZ(var(--z))}.die u:nth-child(5){transform:rotateX(-90deg) translateZ(var(--z))}.die u:nth-child(6){transform:rotateY(180deg) translateZ(var(--z))}
+.die u:first-child i.d{background:#e0233f}.die.new{opacity:.6}.die.on.new{opacity:1}
+.die.wait{animation:nudge 1.1s ease-in-out infinite}@keyframes nudge{15%{rotate:-9deg}30%{rotate:9deg}45%{rotate:0deg}}
+.sq b{perspective:500px}.sq .cube{position:relative;left:0;top:0;animation-duration:2.6s}.sq .cube i{animation:none;border-radius:14px;background:radial-gradient(#e0233f 17%,#fff 19%) 0 0/50% 50%,#fff}
+.load{position:relative;width:170px;height:10px;border-radius:9px;background:#ffffff22;overflow:hidden;text-decoration:none}.load::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,var(--gold),var(--o));transform-origin:left;animation:fill 1.9s var(--ease) both}@keyframes fill{from{transform:scaleX(0)}}
 </style>
-<div id="splash" class="ov"><div class="sq"><i style="--c:var(--r);--x:-60vw;--y:-40vh"></i><i style="--c:var(--g);--x:60vw;--y:-40vh"></i><i style="--c:var(--b);--x:-60vw;--y:40vh"></i><i style="--c:var(--y);--x:60vw;--y:40vh"></i><b>🎲</b></div><h1></h1></div>
+<div id="splash" class="ov"><div class="sq"><i style="--c:var(--r);--x:-60vw;--y:-40vh"></i><i style="--c:var(--g);--x:60vw;--y:-40vh"></i><i style="--c:var(--b);--x:-60vw;--y:40vh"></i><i style="--c:#ffc928;--x:60vw;--y:40vh"></i><b><div class="cube"><i></i><i></i><i></i><i></i><i></i><i></i></div></b></div><h1></h1><s class="load"></s></div>
 <section id="home" class="on"><div class="top"><div class="chip" onclick="profile()"><img id="me"><span id="who">Profile</span></div><div class="chip" onclick="gh('https://github.com/ixrrohitt')">@ixrrohitt</div></div>
 <button id="upd" class="red" hidden>🚀 Naya update download karo</button>
 <div class="hero"><div class="cube"><i></i><i></i><i></i><i></i><i></i><i></i></div><b class="pin" style="--c:var(--r);left:10px;top:30px"></b><b class="pin" style="--c:var(--g);right:10px;top:30px;animation-delay:-.5s"></b><b class="pin" style="--c:var(--b);left:30px;top:120px;animation-delay:-1s"></b><b class="pin" style="--c:var(--y);right:30px;top:120px;animation-delay:-1.5s"></b></div>
@@ -258,7 +277,12 @@ function begin(ids){const list=S.players;S.players=list.filter(p=>ids.includes(p
 function talkRoom(){solo=0;host(6);S.talk=S.room=true;S.watch=[]}
 const d6=()=>{const a=new Uint8Array(1);do crypto.getRandomValues(a);while(a[0]>=252);return a[0]%6+1};
 const PIPS=[[4],[0,8],[0,4,8],[0,2,6,8],[0,2,4,6,8],[0,2,3,5,6,8]];
-const face=(die,f)=>die.querySelectorAll('i').forEach((el,x)=>el.className=PIPS[f-1].includes(x)?'d':'');
+const ROT=[[0,0],[-90,0],[0,-90],[0,90],[90,0],[0,180]];
+const tf=(x,y)=>`translateZ(calc(4px - var(--s)/2)) rotateX(${x}deg) rotateY(${y}deg)`;
+function face(die,f,roll){die.innerHTML='<b>'+PIPS.map(p=>'<u>'+[0,1,2,3,4,5,6,7,8].map(x=>`<i class="${p.includes(x)?'d':''}"></i>`).join('')+'</u>').join('')+'</b>';
+ const c=die.firstChild,[x,y]=ROT[f-1];c.style.transform=tf(x,y);if(!roll||!c.animate)return;
+ c.animate([{transform:tf(x-720,y-1080)},{transform:tf(x,y)}],{duration:750,easing:'cubic-bezier(.2,.65,.3,1.08)'});
+ c.animate([{translate:'0 0'},{translate:'0 -60%',offset:.35},{translate:'0 0',offset:.68},{translate:'0 -14%',offset:.84},{translate:'0 0'}],{duration:750,easing:'ease-in-out'})}
 function act(m,p){if(m.t=='away'){if(p>=0&&!S.talk){S.players[p].away=!!m.y;S.room=true;S.watch=S.watch||[];sync()}return}if(p>=0&&m.t=='talk'){if(S.win!==null)toTalk();return}if(p>=0&&m.t=='start'){if(S.talk&&!S.ask&&S.players.length>1){S.ask={at:Date.now(),yes:[S.players[p].id],no:[]};sync()}return}
 if(p>=0&&m.t=='vote'){const a=S.ask,id=S.players[p].id;if(S.talk&&a&&!a.yes.includes(id)&&!a.no.includes(id)){(m.y?a.yes:a.no).push(id);sync()}return}if(p<0||p!=S.turn||S.players.length<S.n||S.win!==null)return;
  if(m.t=='roll'&&!S.rolled){S.dice=d6();(S.faces=S.faces||[])[p]=S.dice;S.rolled=true;S.by=S.turn;S.six=S.dice==6?(S.six||0)+1:0;S.void=S.six==3;sync({roll:1})}
@@ -300,7 +324,7 @@ function render(){const reset=S.talk||S.g!==curG;if(reset){curG=S.g;els.forEach(
    const p=S.players[i],d=document.createElement('div');d.className='p'+(i==S.turn?' turn':'');d.dataset.id=p.id;d.style.setProperty('--c',`var(--${COL[p.color]})`);const im=new Image();im.src=p.pic.startsWith('data:image/')?p.pic:avatar(p.id);d.onclick=()=>view(i);d.append(im,i==mine&&S.code!='LOCAL'?'Aap':p.name,S.k?.[i]?' 🔓':' 🔒');
    if(!online(p.id))d.insertAdjacentHTML('beforeend','<span class="off">OFFLINE 🤖</span>');
    const wait=i==S.turn&&!S.rolled&&S.win===null,has=(S.faces||[])[i],f=has||6,die=document.createElement('div');die.className='die'+(i==S.turn&&S.players.length==S.n?' on':'')+(i==S.by&&rollV==S.v?' roll':'');
-   die.innerHTML='<b>'+'<i></i>'.repeat(9)+'</b>';face(die,f);if(die.classList.contains('roll')){let n=0;const t=setInterval(()=>{face(die,++n<6?d6():f);if(n>5)clearInterval(t)},70)}if(wait&&S.players.length==S.n)die.classList.add('wait');if(!has)die.classList.add('new');die.onclick=()=>i==mine&&i==S.turn&&!S.rolled&&send({t:'roll'});w.append(d,die)})})}
+   face(die,f,die.classList.contains('roll'));if(wait&&S.players.length==S.n)die.classList.add('wait');if(!has)die.classList.add('new');die.onclick=()=>i==mine&&i==S.turn&&!S.rolled&&send({t:'roll'});w.append(d,die)})})}
  if(S.void)setTimeout(()=>info.textContent='Teesra 6 cancel! 🚫');info.textContent=S.win!==null?S.players[S.win].name+' jeet gaya! 🏆':S.players.length<S.n?`Room code ${S.code}: ${S.players.length}/${S.n} aaye`:S.turn==mine&&S.code!='LOCAL'?'Aapki baari':S.players[S.turn].name+' ki baari';
  
  S.tok.forEach((ts,i)=>ts.forEach((v,k)=>{const id=i*4+k,c=S.players[i].color;let e=els[id];
@@ -308,7 +332,7 @@ function render(){const reset=S.talk||S.g!==curG;if(reset){curG=S.g;els.forEach(
   e.classList.toggle('can',i==mine&&i==S.turn&&S.rolled&&S.win===null&&can(i,k));
   e.to=v;if(!timers[id]&&e.cur!=v)timers[id]=setInterval(()=>{const v=e.to;if(e.cur==v){clearInterval(timers[id]);timers[id]=0;return}
    if(e.by!=null&&v<0){const h=els[e.by];if(h&&h.cur!=h.to)return;e.by=null;kick(h,e)}if(e.cur<0&&v>=0){e.up=(e.up||0)+1;if(e.up<3){e.classList.remove('tsit');e.classList.add('tstand');return}}
-   e.up=0;e.classList.remove('tsit');const from=e.cur;e.cur=step(e.cur,v);put(e,c,e.cur,k);if(e.cur!=v)return;e.classList.remove('tstand');const sit=()=>e.cur==e.to&&e.classList.toggle('tsit',rest(c,e.cur));v<0||from<0?setTimeout(sit,v<0?1100:700):sit();if(v>=0)stop(c,v)&&from>=0?stopSound():sfx('hop')},180)}))}
+   e.up=0;e.classList.remove('tsit');const from=e.cur;e.cur=step(e.cur,v);put(e,c,e.cur,k);if(from>=0&&e.cur>=0)e.firstChild.animate?.([{transform:'none'},{transform:'translateY(-40%) scale(.94,1.08)',offset:.5},{transform:'scale(1.12,.88)',offset:.88},{transform:'none'}],{duration:180});if(e.cur!=v)return;e.classList.remove('tstand');const sit=()=>e.cur==e.to&&e.classList.toggle('tsit',rest(c,e.cur));v<0||from<0?setTimeout(sit,v<0?1100:700):sit();if(v>=0)stop(c,v)&&from>=0?stopSound():sfx('hop')},180)}))}
 function put(e,c,p,k){e.pos=xy(c,p,k);layout()}
 function layout(){const g={};els.forEach(e=>e&&e.pos&&(g[e.pos]=g[e.pos]||[]).push(e));
  Object.values(g).forEach(a=>{const n=a.length,cols=n<2?1:n<5?2:3,rows=Math.ceil(n/cols),z=[1,.62,.45][cols-1];
