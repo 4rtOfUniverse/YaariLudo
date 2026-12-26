@@ -21,7 +21,7 @@ public class MainActivity extends Activity {
       @Override public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
         if (!"app.local".equals(r.getUrl().getHost())) return null;
         String p = r.getUrl().getPath().substring(1);
-        try { return new WebResourceResponse(p.endsWith(".mp3") ? "audio/mpeg" : "text/html", null, getAssets().open(p)); }
+        try { return new WebResourceResponse(p.endsWith(".mp3") ? "audio/mpeg" : p.endsWith(".js") ? "text/javascript" : "text/html", null, getAssets().open(p)); }
         catch (Exception e) { return new WebResourceResponse("text/plain", "utf-8", 404, "Not Found", null, null); }
       }
     });
