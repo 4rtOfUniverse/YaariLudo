@@ -100,6 +100,7 @@ textarea{flex:1;width:0;border:0;border-radius:14px;padding:10px;font-size:18px;
 .name{display:block;overflow:hidden;white-space:nowrap}.name span{display:inline-block;padding-right:18px}.name.go span{animation:slide var(--s) linear infinite}@keyframes slide{to{transform:translateX(-100%)}}
 .clip>.del{position:absolute!important;top:-4px!important;right:-4px!important;width:22px;height:22px;padding:0!important;margin:0!important;font-size:11px;border-radius:50%!important}
 </style>
+<style>.die>b.q{display:grid;place-items:center;font-size:26px;color:#160b3f}</style>
 <div id="splash" class="ov"><div class="sq"><i style="--c:var(--r);--x:-60vw;--y:-40vh"></i><i style="--c:var(--g);--x:60vw;--y:-40vh"></i><i style="--c:var(--b);--x:-60vw;--y:40vh"></i><i style="--c:var(--y);--x:60vw;--y:40vh"></i><b>🎲</b></div><h1></h1></div>
 <section id="home" class="on"><div class="top"><div class="chip" onclick="profile()"><img id="me"><span id="who">Profile</span></div><div class="chip" onclick="gh('https://github.com/ixrrohitt')">@ixrrohitt</div></div>
 <button id="upd" class="red" hidden>🚀 Naya update download karo</button>
@@ -286,11 +287,12 @@ async function signal(m){if(m.d.type=='offer'){const p=newPc(m.f);await p.setRem
 const can=(p,k)=>{if(S.void)return false;const v=S.tok[p][k];return v<0?S.dice==6:v+S.dice<=FIN()};
 function next(){S.rolled=S.void=false;S.six=0;S.turn=(S.turn+1)%S.n}
 function toTalk(){S.players=all();S.players.forEach(p=>delete p.away);S.watch=[];Object.assign(S,{talk:true,room:true,n:6,win:null,ask:null});S.players.forEach((p,i)=>p.color=i);S.tok=S.players.map(()=>[-1,-1,-1,-1]);mine=S.players.findIndex(p=>p.id==me_);sync()}
-function begin(ids){const list=S.players;S.players=list.filter(p=>ids.includes(p.id));S.watch=list.filter(p=>!ids.includes(p.id));const n=S.players.length;Object.assign(S,{n,talk:false,ask:null,g:(S.g||0)+1,turn:0,dice:0,rolled:false,win:null,six:0,void:false,by:null});S.players.forEach((p,i)=>p.color=n==2?i*2:i);S.tok=S.players.map(()=>[-1,-1,-1,-1]);mine=S.players.findIndex(p=>p.id==me_);sync()}
+function begin(ids){const list=S.players;S.players=list.filter(p=>ids.includes(p.id));S.watch=list.filter(p=>!ids.includes(p.id));const n=S.players.length;Object.assign(S,{n,talk:false,ask:null,g:(S.g||0)+1,turn:0,dice:0,rolled:false,win:null,six:0,void:false,by:null,faces:[]});S.players.forEach((p,i)=>p.color=n==2?i*2:i);S.tok=S.players.map(()=>[-1,-1,-1,-1]);mine=S.players.findIndex(p=>p.id==me_);sync()}
 function talkRoom(){solo=0;host(6);S.talk=S.room=true;S.watch=[]}
+const d6=()=>{const a=new Uint8Array(1);do crypto.getRandomValues(a);while(a[0]>=252);return a[0]%6+1};
 function act(m,p){if(m.t=='away'){if(p>=0&&!S.talk){S.players[p].away=!!m.y;S.room=true;S.watch=S.watch||[];sync()}return}if(p>=0&&m.t=='talk'){if(S.win!==null)toTalk();return}if(p>=0&&m.t=='start'){if(S.talk&&!S.ask&&S.players.length>1){S.ask={at:Date.now(),yes:[S.players[p].id],no:[]};sync()}return}
 if(p>=0&&m.t=='vote'){const a=S.ask,id=S.players[p].id;if(S.talk&&a&&!a.yes.includes(id)&&!a.no.includes(id)){(m.y?a.yes:a.no).push(id);sync()}return}if(p<0||p!=S.turn||S.players.length<S.n||S.win!==null)return;
- if(m.t=='roll'&&!S.rolled){S.dice=1+Math.random()*6|0;S.rolled=true;S.by=S.turn;S.six=S.dice==6?(S.six||0)+1:0;S.void=S.six==3;sync({roll:1})}
+ if(m.t=='roll'&&!S.rolled){S.dice=d6();(S.faces=S.faces||[])[p]=S.dice;S.rolled=true;S.by=S.turn;S.six=S.dice==6?(S.six||0)+1:0;S.void=S.six==3;sync({roll:1})}
  if(m.t=='move'&&S.rolled&&can(p,m.k)){const v=S.tok[p][m.k],to=v<0?0:v+S.dice,c=S.players[p].color,ev={};S.tok[p][m.k]=to;
   if(to<LAST()){const g=(c*13+to)%(13*NB());if(!SAFE_(g))S.players.forEach((q,j)=>{if(j!=p)S.tok[j].forEach((w,k)=>{if(w>=0&&w<LAST()&&(q.color*13+w)%(13*NB())==g){S.tok[j][k]=-1;ev.kill=j+1,(ev.hit=ev.hit||[]).push(j*4+k),ev.by=p*4+m.k}})})}
   if(to==FIN()){ev.home=1;if(S.tok[p].every(w=>w==FIN())){S.win=p;ev.win=1}}
@@ -326,8 +328,8 @@ function render(){const reset=S.talk||S.g!==curG;if(reset){curG=S.g;els.forEach(
   [pt,pb].forEach(row=>{row.innerHTML='';seat.filter(q=>q.top==(row==pt)).forEach(({i,x})=>{const w=document.createElement('div');w.className='seat'+(x>.3?' rt':'');row.append(w);
    const p=S.players[i],d=document.createElement('div');d.className='p'+(i==S.turn?' turn':'');d.dataset.id=p.id;d.style.setProperty('--c',`var(--${COL[p.color]})`);const im=new Image();im.src=p.pic.startsWith('data:image/')?p.pic:avatar(p.id);d.onclick=()=>view(i);d.append(im,i==mine&&S.code!='LOCAL'?'Aap':p.name);
    if(!online(p.id))d.insertAdjacentHTML('beforeend','<span class="off">OFFLINE 🤖</span>');
-   const on=i==S.by?[[4],[0,8],[0,4,8],[0,2,6,8],[0,2,4,6,8],[0,2,3,5,6,8]][S.dice-1]||[]:[4],die=document.createElement('div');die.className='die'+(i==S.turn&&S.players.length==S.n?' on':'')+(i==S.by&&rollV==S.v?' roll':'');
-   die.innerHTML='<b>'+[0,1,2,3,4,5,6,7,8].map(x=>`<i class="${on.includes(x)?'d':''}"></i>`).join('')+'</b>';die.onclick=()=>i==mine&&i==S.turn&&!S.rolled&&send({t:'roll'});w.append(d,die)})})}
+   const wait=i==S.turn&&!S.rolled&&S.win===null,f=(S.faces||[])[i],on=f?[[4],[0,8],[0,4,8],[0,2,6,8],[0,2,4,6,8],[0,2,3,5,6,8]][f-1]:[],die=document.createElement('div');die.className='die'+(i==S.turn&&S.players.length==S.n?' on':'')+(i==S.by&&rollV==S.v?' roll':'');
+   die.innerHTML=wait||!f?'<b class="q">?</b>':'<b>'+[0,1,2,3,4,5,6,7,8].map(x=>`<i class="${on.includes(x)?'d':''}"></i>`).join('')+'</b>';die.onclick=()=>i==mine&&i==S.turn&&!S.rolled&&send({t:'roll'});w.append(d,die)})})}
  if(S.void)setTimeout(()=>info.textContent='Teesra 6 cancel! 🚫');info.textContent=S.win!==null?S.players[S.win].name+' jeet gaya! 🏆':S.players.length<S.n?`Room code ${S.code}: ${S.players.length}/${S.n} aaye`:S.turn==mine&&S.code!='LOCAL'?'Aapki baari':S.players[S.turn].name+' ki baari';
  
  S.tok.forEach((ts,i)=>ts.forEach((v,k)=>{const id=i*4+k,c=S.players[i].color;let e=els[id];
