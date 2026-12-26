@@ -1,43 +1,46 @@
 <!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <style>
-:root{--r:#f0263c;--g:#0fae4d;--y:#ffd21f;--b:#22a9f5}
+:root{--r:#f0263c;--g:#0fae4d;--y:#ffd21f;--b:#22a9f5;--gold:#ffcf4a}
 *{box-sizing:border-box;margin:0;font-family:sans-serif;font-weight:700}[hidden]{display:none!important}
-body{min-height:100vh;color:#fff;text-align:center;padding:10px;background:repeating-conic-gradient(from 45deg,#1c55b5 0 25%,#184aa3 0 50%) 0/70px 70px}
-section{display:none;flex-direction:column;gap:12px;align-items:center}section.on{display:flex;animation:in .35s}@keyframes in{from{opacity:0;transform:translateY(20px)}}
-button,input{font-size:17px;border:0;border-radius:14px;padding:12px 16px}
-button{background:linear-gradient(#ffdc4a,#f6a800);color:#3a2000;box-shadow:0 5px 0 #9c6500}button:active{transform:translateY(5px);box-shadow:none}
-img{width:46px;height:46px;border-radius:12px;background:#fff;border:2px solid #ffd21f;object-fit:cover}
-.top{display:flex;justify-content:space-between;align-items:center;width:100%}.chip{display:flex;gap:8px;align-items:center;background:#0b2a6b;border-radius:14px;padding:5px 10px 5px 5px}
-.logo{display:flex;gap:6px;margin:5vh 0 0}.logo b{width:56px;height:56px;border-radius:50%;background:#fff;font-size:34px;line-height:56px;animation:hop 1.4s infinite}
+body{min-height:100vh;color:#fff;text-align:center;padding:12px;background:radial-gradient(circle at 50% 25%,#4b2aa8,#160b3f 75%) fixed}
+section{display:none;flex-direction:column;gap:14px;align-items:center}section.on{display:flex;animation:in .3s}@keyframes in{from{opacity:0;transform:scale(.94)}}
+h1{font-size:34px;color:var(--gold);text-shadow:0 4px #0006}
+button{--a:#ffe070;--z:#f0a000;--d:#8a5200;border:2px solid #fff7;border-radius:40px;padding:12px 20px;font-size:17px;color:#fff;text-shadow:0 1px 2px #0009;background:linear-gradient(var(--a),var(--z));box-shadow:0 5px 0 var(--d),0 9px 14px #0007,inset 0 2px 0 #fff8;transition:transform .08s}button:active{transform:translateY(5px) scale(.97);box-shadow:0 0 0 var(--d)}
+.green{--a:#48e07c;--z:#0c9a43;--d:#06612a}.blue{--a:#55c4ff;--z:#1571d8;--d:#0b478c}.red{--a:#ff6b78;--z:#d11530;--d:#7e0b1c}
+input{font-size:19px;text-align:center;border:2px solid var(--gold);border-radius:16px;padding:12px;background:#fff;color:#160b3f;width:100%}
+img{width:48px;height:48px;border-radius:50%;background:#fff;border:3px solid var(--gold);object-fit:cover}
+.top{display:flex;justify-content:space-between;align-items:center;width:100%}.chip{display:flex;gap:8px;align-items:center;background:#0006;border:1px solid #fff3;border-radius:30px;padding:5px 14px 5px 6px;min-height:42px}
+.logo{display:flex;gap:8px;margin-top:5vh}.logo b{width:58px;height:58px;border-radius:50%;background:#fff;color:var(--c);border:5px solid var(--c);font-size:30px;line-height:48px;animation:hop 1.6s infinite}.logo b:nth-child(2){animation-delay:.1s}.logo b:nth-child(3){animation-delay:.2s}.logo b:nth-child(4){animation-delay:.3s}
 @keyframes hop{30%{transform:translateY(-14px)}60%{transform:none}}
-.big{width:min(100%,340px);font-size:22px;padding:22px}.row{display:flex;gap:8px;width:100%;justify-content:center}.row input{flex:1;min-width:0}
-.ov{position:fixed;inset:0;background:#061a4af2;display:flex;flex-direction:column;gap:14px;align-items:center;justify-content:center;padding:20px;z-index:9;animation:in .3s;overflow:auto}
-#players{display:flex;justify-content:center;gap:8px;width:100%}.p{flex:1;max-width:100px;font-size:12px;padding:5px;border-radius:14px;background:var(--c);border:3px solid #0006;opacity:.65;overflow:hidden}.p img{display:block;margin:auto}
-.p.turn{opacity:1;border-color:#fff;animation:glow .7s infinite alternate}@keyframes glow{to{box-shadow:0 0 18px #fff}}
-#board{position:relative;width:min(96vw,440px);aspect-ratio:1;background:#fff;border:4px solid #ffd21f;border-radius:10px;box-shadow:0 12px 30px #0008}
-#board i,.t{position:absolute;width:6.667%;height:6.667%}#board i{border:.5px solid #99a;font-size:15px}
-#mid{position:absolute;left:40%;top:40%;width:20%;height:20%;background:conic-gradient(from -45deg,var(--g) 25%,var(--y) 0 50%,var(--b) 0 75%,var(--r) 0)}
-.t{border-radius:50% 50% 50% 0;transform:rotate(-45deg);translate:0 -22%;background:radial-gradient(var(--c) 42%,#fff 46%);box-shadow:-2px 3px 5px #0009;transition:left .13s,top .13s;z-index:2}
-.t.can{animation:bounce .35s infinite alternate;z-index:3}@keyframes bounce{to{transform:rotate(-45deg) scale(1.3)}}
-#dice{display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);width:76px;height:76px;padding:11px;background:#fff}#dice span{width:13px;height:13px;border-radius:50%;place-self:center}#dice span.d{background:#123}
+.big{width:min(100%,320px);font-size:21px;padding:19px}.row{display:flex;gap:10px;width:100%;justify-content:center;align-items:center;flex-wrap:wrap}
+.ov{position:fixed;inset:0;background:#0a0522e8;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;z-index:9;overflow:auto;gap:16px}
+.card{width:min(100%,340px);background:linear-gradient(#3b2390,#22135e);border:3px solid var(--gold);border-radius:26px;padding:22px 18px;display:flex;flex-direction:column;align-items:center;gap:16px;animation:pop .3s cubic-bezier(.2,1.5,.4,1)}@keyframes pop{from{transform:scale(.6);opacity:0}}
+#players{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px;width:min(100%,440px)}.p{min-width:0;font-size:12px;padding:6px;border-radius:16px;background:#0006;border:3px solid var(--c);opacity:.65;overflow:hidden;white-space:nowrap}.p img{display:block;margin:0 auto 3px;border-color:var(--c)}
+.p.turn{opacity:1;background:var(--c);animation:glow .7s infinite alternate}@keyframes glow{to{box-shadow:0 0 16px var(--c)}}
+#board{position:relative;width:min(96vw,440px,62vh);aspect-ratio:1;box-shadow:0 0 0 6px var(--gold),0 14px 30px #000a;margin:4px}#board svg{display:block;width:100%;height:100%}
+.t{position:absolute;width:6.667%;height:6.667%;transition:left .13s,top .13s;z-index:2}.t::after{content:'';position:absolute;inset:6%;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff 4%,var(--c) 30% 58%,#fff 62% 74%,#222 78%);box-shadow:0 3px 4px #0009}
+.t.can{z-index:3}.t.can::after{animation:bounce .35s infinite alternate}@keyframes bounce{to{transform:scale(1.35)}}
+#dice{display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);width:72px;height:72px;padding:10px;border-radius:18px;--a:#fff;--z:#dde;--d:#99a}#dice span{width:12px;height:12px;border-radius:50%;place-self:center}#dice span.d{background:#160b3f}
 #dice.roll{animation:spin .5s}@keyframes spin{50%{transform:rotate(360deg) scale(1.3)}to{transform:rotate(720deg)}}
-.solo .net{display:none}#log{width:100%;max-height:90px;overflow:auto;text-align:left;font-size:14px}
+.solo .net{display:none}#log{width:100%;max-height:80px;overflow:auto;text-align:left;font-size:14px}#msg{flex:1;width:0}
 .fx{position:fixed;top:-10px;width:9px;height:14px;z-index:10;animation:fall 2.5s linear forwards}@keyframes fall{to{transform:translateY(105vh) rotate(900deg)}}
-#splash{z-index:20;background:#123a8f;animation:bye .4s 1.8s forwards}@keyframes bye{to{opacity:0;visibility:hidden}}
+#splash{z-index:20;background:#160b3f;animation:bye .4s 1.8s forwards}@keyframes bye{to{opacity:0;visibility:hidden}}
+#pimg{width:min(100%,300px);height:auto;aspect-ratio:1;border-radius:18px}
 </style>
-<div id="splash" class="ov"><div class="logo"><b style="color:var(--b)">L</b><b style="color:var(--r);animation-delay:.1s">U</b><b style="color:var(--g);animation-delay:.2s">D</b><b style="color:#f6a800;animation-delay:.3s">O</b></div><h2>Yaari Ludo</h2></div>
+<div id="splash" class="ov"><div class="logo"><b style="--c:var(--b)">L</b><b style="--c:var(--r)">U</b><b style="--c:var(--g)">D</b><b style="--c:#f59b00">O</b></div><h1>Yaari Ludo</h1></div>
 <section id="home" class="on"><div class="top"><div class="chip" onclick="profile()"><img id="me"><span id="who">Profile</span></div><div class="chip" onclick="gh('https://github.com/ixrrohitt')">@ixrrohitt</div></div>
-<button id="upd" hidden>🚀 Naya update aaya hai, download karo</button>
-<div class="logo"><b style="color:var(--b)">L</b><b style="color:var(--r);animation-delay:.1s">U</b><b style="color:var(--g);animation-delay:.2s">D</b><b style="color:#f6a800;animation-delay:.3s">O</b></div><h2>Yaari Ludo</h2>
-<button class="big" onclick="choose(0)">👫 Friends ke saath</button><button class="big" onclick="choose(1)">🤖 Computer se</button>
-<div class="row"><input id="code_" placeholder="Room code" inputmode="numeric"><button onclick="join()">Join</button></div>
-<div id="pick" class="ov" hidden><h2>Kitne players?</h2><div class="row"><button onclick="count(2)">2</button><button onclick="count(3)">3</button><button onclick="count(4)">4</button></div><button onclick="pick.hidden=true">Wapas</button></div>
-<div id="stats" class="ov" hidden><img id="me2" style="width:110px;height:110px" onclick="file.click()"><span>Photo badalne ke liye tap karo</span><input id="file" type="file" accept="image/*" hidden><input id="nm" placeholder="Apna naam" maxlength="12"><div id="nums"></div><button onclick="saveProfile()">Save</button></div></section>
-<section id="game"><div class="top"><button onclick="location.reload()">⬅</button><span id="info">Connect ho raha hai…</span></div><div id="players"></div><div id="board"></div>
-<div class="row"><button id="dice" onclick="send({t:'roll'})"></button><button class="net" id="mic" onclick="toggleMic()">🔇 Mic off</button></div>
-<div id="log" class="net"></div><div class="row net"><input id="msg" placeholder="Message likho"><button onclick="chat()">Send</button></div>
-<div id="lobby" class="ov" hidden><h2>Room code</h2><h1 id="rc"></h1><button onclick="invite()">📤 Dosto ko bhejo</button><div id="slots" class="row"></div><button onclick="location.reload()">Bahar niklo</button></div>
+<button id="upd" class="red" hidden>🚀 Naya update download karo</button><div class="logo"><b style="--c:var(--b)">L</b><b style="--c:var(--r)">U</b><b style="--c:var(--g)">D</b><b style="--c:#f59b00">O</b></div><h1>Yaari Ludo</h1>
+<button class="big green" onclick="choose(0)">👫 Room banao</button><button class="big" onclick="joinbox.hidden=false">🔑 Room join karo</button><button class="big blue" onclick="choose(1)">🤖 Computer se khelo</button>
+<div id="joinbox" class="ov" hidden><div class="card"><h2>Room join karo</h2><input id="code_" placeholder="Room code" inputmode="numeric" maxlength="6"><div class="row"><button class="red" onclick="joinbox.hidden=true">Wapas</button><button class="green" onclick="join()">Join</button></div></div></div>
+<div id="pick" class="ov" hidden><div class="card"><h2>Kitne players?</h2><div class="row"><button class="green" onclick="count(2)">2</button><button class="blue" onclick="count(3)">3</button><button onclick="count(4)">4</button></div><button class="red" onclick="pick.hidden=true">Wapas</button></div></div>
+<div id="stats" class="ov" hidden><div class="card"><img id="me2" style="width:130px;height:130px" onclick="file.click()"><span>Photo badalne ke liye tap karo</span><input id="file" type="file" accept="image/*" hidden><input id="nm" placeholder="Apna naam" maxlength="12"><div id="nums"></div><button class="green" onclick="saveProfile()">Save</button></div></div></section>
+<section id="game"><div class="top"><button class="red" onclick="goBack()">✕</button><div class="chip" id="info">Connect ho raha hai…</div></div><div id="players"></div><div id="board"></div>
+<div class="row"><button id="dice" onclick="send({t:'roll'})"></button><button class="net blue" id="mic" onclick="toggleMic()">🔇 Mic off</button></div>
+<div id="log" class="net"></div><div class="row net"><input id="msg" placeholder="Message likho"><button class="green" onclick="chat()">Send</button></div>
+<div id="lobby" class="ov" hidden><div class="card"><h2>Room code</h2><h1 id="rc"></h1><button class="green" onclick="invite()">📤 Dosto ko bhejo</button><div id="slots" class="row"></div><button class="red" onclick="goBack()">Bahar niklo</button></div></div>
 <div id="result" class="ov" hidden></div></section>
+<div id="peek" class="ov" hidden><div class="card"><img id="pimg"><h2 id="pname"></h2><div id="pnums"></div><button class="red" onclick="peek.hidden=true">Band karo</button></div></div>
+<div id="quit" class="ov" hidden style="z-index:15"><div class="card"><h2>Game chhodna hai?</h2><div class="row"><button class="green" onclick="quit.hidden=true">Nahi, khelna hai</button><button class="red" onclick="location.reload()">Haan, bahar</button></div></div></div>
 <script src="mqtt.min.js"></script>
 <script>
 const COL=['r','g','y','b'],SAFE=[0,8,13,21,26,34,39,47],DICE='⚀⚁⚂⚃⚄⚅';
@@ -49,16 +52,26 @@ const TURN=['turn:standard.relay.metered.ca:80','turn:standard.relay.metered.ca:
 const ICE=[{urls:['stun:stun.l.google.com:19302','stun:stun.cloudflare.com:3478']},...TURN];
 const BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081'];
 me.src=pic;nm.value=localStorage.n||'';
-file.onchange=()=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=c.height=96;const s=Math.min(im.width,im.height);c.getContext('2d').drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,96,96);pic=me.src=me2.src=localStorage.pic=c.toDataURL('image/jpeg',.7)};im.src=URL.createObjectURL(file.files[0])};
+file.onchange=()=>{const im=new Image();im.onload=()=>{const m=Math.min(im.width,im.height),cut=(z,q)=>{const c=document.createElement('canvas');c.width=c.height=z;const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,z,z);return c.toDataURL('image/jpeg',q)};
+ localStorage.full=cut(Math.min(1080,m),.94);pic=me.src=me2.src=localStorage.pic=cut(144,.85)};im.src=URL.createObjectURL(file.files[0])};
+let peekId,lastPub=0,ac;
+function view(i){const p=S.players[i],t=p.stat;peekId=p.id;pimg.src=p.id==me_?localStorage.full||pic:p.pic.startsWith('data:image/')?p.pic:DEF;pname.textContent=p.name;
+ pnums.textContent=t?`Jeete ${+t.won} | Haare ${+t.lost} | Goti kaati ${+t.kills} | Goti kati ${+t.cut}`:'Computer player';peek.hidden=false;if(p.id!=me_&&t)pub({t:'pic?',to:p.id})}
+function goBack(){const o=[quit,peek,joinbox,pick,window.stats].find(x=>!x.hidden);if(o)o.hidden=true;else if(game.className)quit.hidden=false;else window.Android&&Android.quit()}
+function sfx(k){ac=ac||new AudioContext();ac.resume();const tone=(f,at,len,type)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+at;o.type=type;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f/2,t+len);g.gain.setValueAtTime(.25,t);g.gain.exponentialRampToValueAtTime(.001,t+len);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+len)};
+ if(k=='roll')for(let i=0;i<7;i++)tone(180+Math.random()*500,i*.065,.05,'square');else tone(720,0,.09,'triangle')}
 const rot=([x,y],n)=>{while(n--)[x,y]=[14-y,x];return[x,y]};
 const base=[[1,6],[2,6],[3,6],[4,6],[5,6],[6,5],[6,4],[6,3],[6,2],[6,1],[6,0],[7,0],[8,0]];
 const TRACK=[0,1,2,3].flatMap(n=>base.map(c=>rot(c,n)));
-function cell([x,y],bg,txt){const d=document.createElement('i');d.style.cssText=`left:${x/.15}%;top:${y/.15}%;background:${bg}`;d.textContent=txt||'';d.style.fontStyle='normal';d.style.color='#555';board.append(d)}
-COL.forEach((c,n)=>{for(let x=0;x<6;x++)for(let y=0;y<6;y++)cell(rot([x,y],n),x>0&&x<5&&y>0&&y<5?'#fff':`var(--${c})`);for(let x=1;x<7;x++)cell(rot([x,7],n),`var(--${c})`)});
-TRACK.forEach((c,i)=>cell(c,i%13?'#fff':`var(--${COL[i/13]})`,SAFE.includes(i)?'★':''));
-board.insertAdjacentHTML('beforeend','<div id="mid"></div>');
+const HEX=['#f0263c','#0fae4d','#ffd21f','#22a9f5'];
+let art='';const box=(x,y,w,c,r=0)=>art+=`<rect x="${x}" y="${y}" width="${w}" height="${w}" rx="${r}" fill="${c}" stroke="#556" stroke-width=".03"/>`;
+box(0,0,15,'#fff');
+HEX.forEach((c,n)=>{const[x,y]=[[0,0],[9,0],[9,9],[0,9]][n];box(x,y,6,c);box(x+.8,y+.8,4.4,'#fff',.6);for(let k=0;k<4;k++){const[u,v]=xy(n,-1,k);art+=`<circle cx="${u+.5}" cy="${v+.5}" r=".62" fill="${c}" stroke="#0004" stroke-width=".12"/>`}for(let i=1;i<6;i++)box(...rot([i,7],n),1,c)});
+TRACK.forEach(([x,y],i)=>{box(x,y,1,i%13?'#fff':HEX[i/13]);if(SAFE.includes(i))art+=`<text x="${x+.5}" y="${y+.8}" font-size=".85" text-anchor="middle" fill="${i%13?'#889':'#fff'}">★</text>`});
+['6,6 6,9','6,6 9,6','9,6 9,9','6,9 9,9'].forEach((p,n)=>art+=`<polygon points="${p} 7.5,7.5" fill="${HEX[n]}" stroke="#fff" stroke-width=".06"/>`);
+board.innerHTML=`<svg viewBox="0 0 15 15">${art}</svg>`;
 function xy(c,p,k){if(p<0)return rot([[1.5,1.5],[3.5,1.5],[1.5,3.5],[3.5,3.5]][k],c);if(p<51)return TRACK[(c*13+p)%52];return rot([p-50,7],c)}
-const prof=()=>({name:nm.value.trim()||'Player',pic,id:me_});
+const prof=()=>({name:nm.value.trim()||'Player',pic,id:me_,stat});
 const online=id=>id==me_||id.startsWith('bot')||Date.now()-(seen[id]||0)<8000;
 const leader=()=>S&&S.players.find(p=>online(p.id))?.id==me_;
 const bytes=b=>Uint8Array.from(atob(b),c=>c.charCodeAt(0));
@@ -72,6 +85,8 @@ async function onmsg(_,buf){let m;try{const u=bytes(buf.toString());m=JSON.parse
  if(m.t=='state')recv(m);else if(m.t=='chat')say(m.x);
  else if(m.t=='join'){if(leader()&&S.players.length<S.n&&!S.players.some(p=>p.id==m.f))add({...m.p,id:m.f})}
  else if(m.t=='act'){if(leader()&&m.v==S.v)act(m.a,S.players.findIndex(p=>p.id==m.f))}
+ else if(m.t=='pic?'){if(m.to==me_)pub({t:'pic',to:m.f,d:localStorage.full||pic})}
+ else if(m.t=='pic'){if(m.to==me_&&m.f==peekId&&String(m.d).startsWith('data:image/'))pimg.src=m.d}
  else if(m.to==me_&&m.t=='sdp')signal(m).catch(()=>{});
  else if(m.t=='a'&&m.to.includes(me_))new Audio(m.d).play().catch(()=>{})}
 async function start(c){localStorage.n=nm.value;localStorage.room=code=c;home.className='';game.className='on';
@@ -102,7 +117,7 @@ function tick(){pub({t:'hi'});
  if(leader()){if(S.players.length==S.n&&S.win===null&&Date.now()-t0>9000){
    const stuck=S.rolled&&![0,1,2,3].some(k=>can(S.turn,k)),off=!online(S.players[S.turn].id)&&Date.now()-got>5000;
    if(stuck||off){next();sync()}}
-  pub({t:'state',S},true)}
+  if(Date.now()-lastPub>8000){lastPub=Date.now();pub({t:'state',S},true)}}
  voice();render()}
 function add(p){const i=S.players.length;S.players.push({...p,color:S.n==2?i*2:i});S.tok.push([-1,-1,-1,-1]);sync()}
 function sync(ev){S.v++;S.at=Date.now();got=Date.now();pub({t:'state',S,ev},true);after(ev)}
@@ -138,17 +153,17 @@ function finish(){if(!result.hidden||mine<0)return;S.win==mine?stat.won++:stat.l
  [...S.players.keys()].sort((a,b)=>(b==S.win)-(a==S.win)||sum(b)-sum(a)).forEach((i,r)=>{const d=document.createElement('div');d.className='chip';const im=new Image();im.src=S.players[i].pic;d.append(['👑 1','2','3','4'][r]+' ',im,S.players[i].name);result.append(d)});
  const m=document.createElement('button');m.textContent='Menu';m.onclick=()=>location.reload();result.append(m);result.hidden=false;
  for(let i=0;i<80;i++){const c=document.createElement('i');c.className='fx';c.style.cssText=`left:${Math.random()*100}%;background:var(--${COL[i%4]});animation-delay:${Math.random()*2}s`;document.body.append(c);setTimeout(()=>c.remove(),5000)}}
-function after(ev){ev=ev||{};if(ev.kill){if(S.turn==mine)stat.kills++;if(ev.kill-1==mine)stat.cut++;localStorage.stat=JSON.stringify(stat)}if(ev.roll){dice.classList.remove('roll');void dice.offsetWidth;dice.classList.add('roll')}
+function after(ev){ev=ev||{};if(ev.kill){if(S.turn==mine)stat.kills++;if(ev.kill-1==mine)stat.cut++;localStorage.stat=JSON.stringify(stat)}if(ev.roll){sfx('roll');dice.classList.remove('roll');void dice.offsetWidth;dice.classList.add('roll')}
  if(ev.kill)play('kill');if(ev.win)play(S.win==mine?'win':'lose');else if(ev.home)play('home');render()}
 function recv(m){const n=m.S;if(S&&n.v<=S.v)return;if(!S&&Date.now()-n.at>216e5)return;S=n;got=Date.now();mine=S.players.findIndex(p=>p.id==me_);after(m.ev)}
-function render(){lobby.hidden=S.players.length>=S.n;rc.textContent=S.code;slots.textContent=S.players.map(p=>p.name).join(', ')+' ｜ '+(S.n-S.players.length)+' ka intezaar';if(S.win!==null)finish();players.innerHTML='';S.players.forEach((p,i)=>{const d=document.createElement('div');d.className='p'+(i==S.turn?' turn':'');d.style.setProperty('--c',`var(--${COL[p.color]})`);const im=new Image();im.src=p.pic.startsWith('data:image/')?p.pic:DEF;d.append(im,p.name+(online(p.id)?'':' 🔴 offline'));players.append(d)});
+function render(){lobby.hidden=S.players.length>=S.n;rc.textContent=S.code;slots.innerHTML='';for(let i=0;i<S.n;i++){const p=S.players[i],im=new Image();im.src=p&&p.pic.startsWith('data:image/')?p.pic:DEF;if(p)im.onclick=()=>view(i);else im.style.opacity=.35;slots.append(im)}if(S.win!==null)finish();players.innerHTML='';S.players.forEach((p,i)=>{const d=document.createElement('div');d.className='p'+(i==S.turn?' turn':'');d.style.setProperty('--c',`var(--${COL[p.color]})`);const im=new Image();im.src=p.pic.startsWith('data:image/')?p.pic:DEF;d.onclick=()=>view(i);d.append(im,p.name+(online(p.id)?'':' 🔴 offline'));players.append(d)});
  info.textContent=S.win!==null?S.players[S.win].name+' jeet gaya! 🏆':S.players.length<S.n?`Room code ${S.code}: ${S.players.length}/${S.n} aaye`:S.turn==mine?'Aapki baari':S.players[S.turn].name+' ki baari';
  const on=[[4],[0,8],[0,4,8],[0,2,6,8],[0,2,4,6,8],[0,2,3,5,6,8]][(S.dice||6)-1];dice.innerHTML=[0,1,2,3,4,5,6,7,8].map(i=>`<span class="${on.includes(i)?'d':''}"></span>`).join('');
  S.tok.forEach((ts,i)=>ts.forEach((v,k)=>{const id=i*4+k,c=S.players[i].color;let e=els[id];
   if(!e){e=els[id]=document.createElement('div');e.className='t';e.style.setProperty('--c',`var(--${COL[c]})`);e.cur=v;e.onclick=()=>send({t:'move',k});board.append(e);put(e,c,v,k)}
   e.classList.toggle('can',i==mine&&i==S.turn&&S.rolled&&S.win===null&&can(i,k));
-  clearInterval(timers[id]);timers[id]=setInterval(()=>{if(e.cur==v)return clearInterval(timers[id]);e.cur=v<e.cur?v:e.cur<0?0:e.cur+1;put(e,c,e.cur,k)},130)}))}
-function put(e,c,p,k){const[x,y]=xy(c,p,k),o=p>=0?(k-1.5)*.5:0;e.style.left=(x/.15+o)+'%';e.style.top=(y/.15+o)+'%'}
+  clearInterval(timers[id]);timers[id]=setInterval(()=>{if(e.cur==v)return clearInterval(timers[id]);e.cur=v<e.cur?v:e.cur<0?0:e.cur+1;put(e,c,e.cur,k);sfx('hop')},180)}))}
+function put(e,c,p,k){const[x,y]=xy(c,p,k);e.xy=x+','+y;const o=els.some(q=>q&&q!==e&&q.xy==e.xy)?(k-1.5)*1.1:0;e.style.left=(x/.15+o)+'%';e.style.top=(y/.15+o)+'%'}
 code_.value=localStorage.room||'';who.textContent=nm.value||'Profile';dice.innerHTML='';
 fetch(`https://api.github.com/repos/${REPO}/releases/latest`).then(r=>r.json()).then(j=>{if(+String(j.tag_name).slice(1)>VER){upd.hidden=false;upd.onclick=()=>gh(j.html_url)}}).catch(()=>{});
 </script>
