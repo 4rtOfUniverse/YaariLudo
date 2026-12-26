@@ -1,6 +1,8 @@
 package com.night.ludo;
 import android.app.Activity;
 import android.content.Intent;
+import android.app.PendingIntent;
+import android.content.pm.PackageInstaller;
 import android.net.Uri;
 import android.os.Bundle;
 import android.speech.tts.TextToSpeech;
@@ -18,13 +20,15 @@ public class MainActivity extends Activity {
     s.setTextZoom(100); s.setJavaScriptEnabled(true); s.setDomStorageEnabled(true); s.setMediaPlaybackRequiresUserGesture(false);
     web.addJavascriptInterface(new Object(){ @JavascriptInterface public void open(String u){ if(u.startsWith("https://")) startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(u))); }
       @JavascriptInterface public void share(String x){ startActivity(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, x), "Share")); }
+      @JavascriptInterface public void update(String u){ if(u.startsWith("https://github.com/")) new Thread(() -> install(u)).start(); }
+      @JavascriptInterface public String sounds(){ try { return String.join("\n", getAssets().list("sounds")); } catch (Exception e) { return ""; } }
       @JavascriptInterface public void quit(){ finish(); }
-      @JavascriptInterface public void say(String t){ tts.speak(t, TextToSpeech.QUEUE_ADD, null, "l"); } }, "Android");
+      @JavascriptInterface public void say(String t){ Bundle o = new Bundle(); o.putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, 0.7f); tts.speak(t, TextToSpeech.QUEUE_ADD, o, "l"); } }, "Android");
     web.setWebViewClient(new WebViewClient(){
       @Override public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
         if (!"app.local".equals(r.getUrl().getHost())) return null;
         String p = r.getUrl().getPath().substring(1);
-        try { return new WebResourceResponse(p.endsWith(".mp3") ? "audio/mpeg" : p.endsWith(".js") ? "text/javascript" : "text/html", null, getAssets().open(p)); }
+        try { return new WebResourceResponse(p.matches("(?i).*[.](mp3|m4a|ogg|wav|opus|aac)") ? "audio/mpeg" : p.endsWith(".js") ? "text/javascript" : "text/html", null, getAssets().open(p)); }
         catch (Exception e) { return new WebResourceResponse("text/plain", "utf-8", 404, "Not Found", null, null); }
       }
     });
@@ -37,6 +41,31 @@ public class MainActivity extends Activity {
   }
   @Override protected void onActivityResult(int q, int res, Intent d) {
     if (q == 2 && picker != null) { picker.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(res, d)); picker = null; }
+  }
+  private void status(String t) { runOnUiThread(() -> web.evaluateJavascript("upd.textContent='" + t + "'", null)); }
+  private void install(String url) {
+    try {
+      java.net.HttpURLConnection c = (java.net.HttpURLConnection) new java.net.URL(url).openConnection();
+      if (c.getResponseCode() != 200) throw new java.io.IOException();
+      PackageInstaller pi = getPackageManager().getPackageInstaller();
+      int id = pi.createSession(new PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL));
+      try (PackageInstaller.Session ses = pi.openSession(id)) {
+        try (java.io.InputStream in = c.getInputStream(); java.io.OutputStream out = ses.openWrite("apk", 0, -1)) {
+          byte[] buf = new byte[65536]; long done = 0, total = c.getContentLength(); int n, last = -1;
+          while ((n = in.read(buf)) > 0) { out.write(buf, 0, n); done += n; int p = total > 0 ? (int) (done * 100 / total) : 0; if (p != last) { last = p; status("Download " + p + "%"); } }
+          ses.fsync(out);
+        }
+        Intent back = new Intent(this, MainActivity.class).setAction("INSTALL");
+        ses.commit(PendingIntent.getActivity(this, 0, back, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_MUTABLE).getIntentSender());
+      }
+    } catch (Exception e) { status("Download fail, dobara dabao"); }
+  }
+  @Override protected void onNewIntent(Intent i) {
+    super.onNewIntent(i);
+    if (!"INSTALL".equals(i.getAction())) return;
+    int st = i.getIntExtra(PackageInstaller.EXTRA_STATUS, -999);
+    if (st == PackageInstaller.STATUS_PENDING_USER_ACTION) startActivity((Intent) i.getParcelableExtra(Intent.EXTRA_INTENT));
+    else if (st != PackageInstaller.STATUS_SUCCESS) status("Install nahi hua, dobara dabao");
   }
   @Override public void onBackPressed() { web.evaluateJavascript("goBack()", null); }
   @Override protected void onDestroy() { tts.shutdown(); web.destroy(); super.onDestroy(); }

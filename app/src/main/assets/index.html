@@ -80,17 +80,19 @@ textarea{flex:1;width:0;border:0;border-radius:14px;padding:10px;font-size:18px;
 <div class="hero"><div class="cube"><i></i><i></i><i></i><i></i><i></i><i></i></div><b class="pin" style="--c:var(--r);left:10px;top:30px"></b><b class="pin" style="--c:var(--g);right:10px;top:30px;animation-delay:-.5s"></b><b class="pin" style="--c:var(--b);left:30px;top:120px;animation-delay:-1s"></b><b class="pin" style="--c:var(--y);right:30px;top:120px;animation-delay:-1.5s"></b></div>
 <h1>Yaari Ludo</h1>
 <div class="tiles"><button class="green" onclick="choose(0)"><span>👫</span>Room banao</button><button style="animation-delay:.1s" onclick="joinbox.hidden=false"><span>🔑</span>Join karo</button><button class="blue wide" style="animation-delay:.2s" onclick="choose(1)"><span>🤖</span>Computer se khelo</button></div>
+<button id="chk" class="blue" onclick="check(1)">🔄 Update check karo</button>
 <div id="joinbox" class="ov" hidden><div class="card"><h2>Room join karo</h2><input id="code_" placeholder="Room code" inputmode="numeric" maxlength="6"><div id="jmsg"></div><div class="row"><button class="red" onclick="joinbox.hidden=true">Wapas</button><button class="green" onclick="join()">Join</button></div></div></div>
 <div id="pick" class="ov" hidden><div class="card"><h2>Kitne players?</h2><div class="row"><button class="green" onclick="count(2)">2</button><button class="blue" onclick="count(3)">3</button><button onclick="count(4)">4</button></div><button class="red" onclick="pick.hidden=true">Wapas</button></div></div>
 <div id="stats" class="ov" hidden><div class="card"><img id="me2" style="width:130px;height:130px" onclick="file.click()"><span>Photo badalne ke liye tap karo</span><input id="file" type="file" accept="image/*" hidden><input id="nm" placeholder="Apna naam" maxlength="12"><div id="nums"></div><button class="green" onclick="saveProfile()">Save</button></div></div></section>
 <section id="game"><div class="top"><button class="red" onclick="goBack()">✕</button><button class="blue" id="snd" onclick="mute()">🔊</button><div class="chip" id="info">Connect ho raha hai…</div></div><div id="pt" class="seats"></div><div id="board"></div><div id="pb" class="seats"></div>
-<div class="row bar"><button class="net blue" onclick="sheet.hidden=false">💬</button><button class="net green" id="mic" onclick="toggleMic()">🔇</button></div>
+<div class="row bar"><button class="net blue" onclick="sheet.hidden=false">💬</button><button class="net green" id="mic" onclick="toggleMic()">🔇</button><button onclick="openSb()">🎵</button></div>
 <div id="sheet" class="ov" hidden><div class="chat"><div class="chead">Chat<button class="red" onclick="sheet.hidden=true">✕</button></div><div id="log"></div>
 <div class="row"><button onclick="tab(emo)">Emoji</button><button onclick="tab(quick)">Quick</button><button onclick="tab(window.type)">Text</button></div>
 <div id="emo" class="row" hidden></div><div id="quick" class="row" hidden></div><div id="type" class="row"><textarea id="msg" rows="2" maxlength="150" placeholder="Yahan likho…"></textarea><button class="green" onclick="chat()">➤</button></div></div></div>
 <div id="lobby" class="ov" hidden><div class="card"><h2>Room code</h2><h1 id="rc"></h1><button class="green" onclick="invite()">📤 Dosto ko bhejo</button><div id="slots" class="row"></div><button class="red" onclick="goBack()">Bahar niklo</button></div></div>
 <div id="result" class="ov" hidden></div></section>
 <div id="peek" class="ov" hidden><div class="card"><img id="pimg"><h2 id="pname"></h2><div id="pnums"></div><button class="red" onclick="peek.hidden=true">Band karo</button></div></div>
+<div id="sb" class="ov" hidden><div class="card"><h2>Soundboard</h2><div id="clips" class="row"></div><button class="green" onclick="clipFile.click()">➕ Sound add karo</button><input id="clipFile" type="file" accept="audio/*" hidden onchange="addClip(this)"><div id="sbmsg"></div><button class="red" onclick="sb.hidden=true">Band karo</button></div></div>
 <div id="quit" class="ov" hidden style="z-index:15"><div class="card"><h2>Game chhodna hai?</h2><div class="row"><button class="green" onclick="quit.hidden=true">Nahi, khelna hai</button><button class="red" onclick="location.reload()">Haan, bahar</button></div></div></div>
 <script src="mqtt.min.js"></script>
 <script>
@@ -109,7 +111,7 @@ file.onchange=()=>{const im=new Image();im.onload=()=>{const m=Math.min(im.width
 let peekId,lastPub=0,ac;
 function view(i){const p=S.players[i],t=p.stat;peekId=p.id;pimg.src=p.id==me_?localStorage.full||pic:p.pic.startsWith('data:image/')?p.pic:DEF;pname.textContent=p.name;
  pnums.textContent=t?`Jeete ${+t.won} | Haare ${+t.lost} | Goti kaati ${+t.kills} | Goti kati ${+t.cut}`:'Computer player';peek.hidden=false;if(p.id!=me_&&t)pub({t:'pic?',to:p.id})}
-function goBack(){const o=[sheet,quit,peek,joinbox,pick,window.stats].find(x=>!x.hidden);if(o)o.hidden=true;else if(game.className)quit.hidden=false;else window.Android&&Android.quit()}
+function goBack(){const o=[sb,sheet,quit,peek,joinbox,pick,window.stats].find(x=>!x.hidden);if(o)o.hidden=true;else if(game.className)quit.hidden=false;else window.Android&&Android.quit()}
 function sfx(k){if(localStorage.mute)return;ac=ac||new AudioContext();ac.resume();const t=ac.currentTime,play=(src,at,len,vol)=>{const g=ac.createGain();g.gain.setValueAtTime(0,t+at);g.gain.linearRampToValueAtTime(vol,t+at+.005);g.gain.exponentialRampToValueAtTime(.001,t+at+len);src.connect(g).connect(ac.destination);src.start(t+at);src.stop(t+at+len)};
  const soft=(f,at,vol,len)=>{const o=ac.createOscillator();o.type='sine';o.frequency.setValueAtTime(f,t+at);o.frequency.exponentialRampToValueAtTime(f*.7,t+at+len);play(o,at,len,vol)};
  if(k=='roll'){soft(240,0,.09,.07);soft(300,.13,.07,.07);soft(200,.3,.1,.1)}else soft(420,0,.04,.12)}
@@ -133,12 +135,13 @@ const leader=()=>S&&S.players.find(p=>online(p.id))?.id==me_;
 const bytes=b=>Uint8Array.from(atob(b),c=>c.charCodeAt(0));
 async function pub(m,keep){if(!key)return;m.i=m.i||Math.random().toString(36).slice(2);m.f=me_;const iv=crypto.getRandomValues(new Uint8Array(12));
  const c=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(JSON.stringify(m))));
- let x='';[...iv,...c].forEach(b=>x+=String.fromCharCode(b));nets.forEach(n=>n.connected&&n.publish(`yaariludo9/${code}/${keep?'s':'m'}`,btoa(x),{retain:!!keep}))}
+ let x='';[...iv,...c].forEach(b=>x+=String.fromCharCode(b));nets.forEach(n=>n.connected&&n.publish(`yaariludo10/${code}/${keep?'s':'m'}`,btoa(x),keep?{retain:true,properties:{messageExpiryInterval:120}}:{}))}
 const done=new Set();
 async function onmsg(_,buf){let m;try{const u=bytes(buf.toString());m=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:u.slice(0,12)},key,u.slice(12))))}catch(e){return}
  if(m.f==me_||done.has(m.i))return;done.add(m.i);if(done.size>600)done.delete(done.values().next().value);
  if(m.t!='state')seen[m.f]=Date.now();
  if(m.t=='state')recv(m);else if(m.t=='chat')say(m.f,String(m.x).slice(0,150));
+ else if(m.t=='snd')playClip(m.d);
  else if(m.t=='join'){if(leader()&&S.players.length<S.n&&!S.players.some(p=>p.id==m.f))add({...m.p,id:m.f})}
  else if(m.t=='act'){if(leader()&&m.v==S.v)act(m.a,S.players.findIndex(p=>p.id==m.f))}
  else if(m.t=='pic?'){if(m.to==me_)pub({t:'pic',to:m.f,d:localStorage.full||pic})}
@@ -148,7 +151,7 @@ async function onmsg(_,buf){let m;try{const u=bytes(buf.toString());m=JSON.parse
 async function start(c){localStorage.n=nm.value;localStorage.room=code=c;if(!probing)enter();
  key=await crypto.subtle.importKey('raw',await crypto.subtle.digest('SHA-256',new TextEncoder().encode('yl'+c)),'AES-GCM',false,['encrypt','decrypt']);
  await getMic();t0=Date.now();
- nets=BROKERS.map(u=>{const n=mqtt.connect(u,{reconnectPeriod:2000,connectTimeout:6000});n.on('connect',()=>n.subscribe(`yaariludo9/${code}/+`));n.on('message',onmsg);return n});
+ nets=BROKERS.map(u=>{const n=mqtt.connect(u,{protocolVersion:5,reconnectPeriod:2000,connectTimeout:6000});n.on('connect',()=>n.subscribe(`yaariludo10/${code}/+`));n.on('message',onmsg);return n});
  iv=[setInterval(tick,2000),setInterval(drive,500)];
  if(probing)setTimeout(()=>probing&&fail('Koi room nahi hai'),8000)}
 const stat=Object.assign({won:0,lost:0,kills:0,cut:0},JSON.parse(localStorage.stat||'{}'));
@@ -190,6 +193,18 @@ function kick(h,e){play('kill');const a=[[h,'kick'],[e,'fly']];a.forEach(([x,c])
 function say(id,x){const p=S&&S.players.find(p=>p.id==id);if(!p)return;const l=document.createElement('div'),h=document.createElement('small');if(id==me_)l.className='my';h.textContent=id==me_?'Aap':p.name;l.append(h,x);log.append(l);log.scrollTop=1e6;
  const c=document.querySelector(`.seats [data-id="${CSS.escape(id)}"]`);if(!c||!sheet.hidden&&id==me_)return;const r=c.getBoundingClientRect(),b=document.createElement('div');b.className='bub';b.textContent=x;document.body.append(b);
  b.style.left=Math.max(6,Math.min(r.left,innerWidth-b.offsetWidth-6))+'px';b.style.top=(r.top>innerHeight/2?r.top-b.offsetHeight-6:r.bottom+6)+'px';setTimeout(()=>b.remove(),4000)}
+let clips=JSON.parse(localStorage.clips||'[]'),lastClip=0;
+function playClip(d){if(localStorage.mute||!/^(data:(audio|application\/ogg)|sounds\/[^\/]+$)/.test(d))return;const a=new Audio(d);a.volume=.7;a.play().catch(()=>{})}
+function openSb(){sb.hidden=false;clips_()}
+function clips_(){const clips_box=document.getElementById('clips');clips_box.innerHTML='';
+ (window.Android&&Android.sounds?Android.sounds():'').split('\n').filter(n=>/\.(mp3|m4a|ogg|wav|opus|aac)$/i.test(n)).forEach(n=>{const b=document.createElement('button'),d='sounds/'+encodeURIComponent(n);b.className='blue';b.textContent='🔊 '+n.replace(/\.[^.]+$/,'');
+  b.onclick=()=>{if(Date.now()-lastClip<3000)return;lastClip=Date.now();playClip(d);pub({t:'snd',d})};clips_box.append(b)});clips.forEach((c,i)=>{const b=document.createElement('button'),x=document.createElement('button');b.textContent='🔊 '+c.n;x.textContent='✕';x.className='red';
+ b.onclick=()=>{if(Date.now()-lastClip<3000)return;lastClip=Date.now();playClip(c.d);pub({t:'snd',d:c.d})};x.onclick=()=>{clips.splice(i,1);localStorage.clips=JSON.stringify(clips);clips_()};clips_box.append(b,x)})}
+function addClip(el){const f=el.files[0];el.value='';if(!f)return;if(f.size>200000){sbmsg.textContent='Chhoti clip lo (200 KB se kam)';return}
+ const r=new FileReader();r.onload=()=>{clips.push({n:f.name.replace(/\.[^.]+$/,'').slice(0,14),d:r.result});try{localStorage.clips=JSON.stringify(clips);sbmsg.textContent=''}catch(e){clips.pop();sbmsg.textContent='Jagah full hai'}clips_()};r.readAsDataURL(f)}
+function check(manual){if(manual)chk.textContent='Check ho raha hai…';fetch(`https://api.github.com/repos/${REPO}/releases/latest`,{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{const v=+j.tag_name.slice(1),a=j.assets.find(a=>a.name.endsWith('.apk'));
+  if(v>VER&&a){upd.hidden=false;upd.textContent=`🚀 Update v${v} install karo`;upd.onclick=()=>window.Android&&Android.update?Android.update(a.browser_download_url):gh(j.html_url);chk.textContent='Update mil gaya!'}
+  else if(manual)chk.textContent=`✅ Latest version (v${VER})`}).catch(()=>{if(manual)chk.textContent='Check fail, dobara try karo'})}
 function chat(t){const x=(t||msg.value).trim().slice(0,150);if(t)sheet.hidden=true;if(x&&key){say(me_,x);pub({t:'chat',x})}if(!t)msg.value=''}
 function tab(el){[emo,quick,type].forEach(e=>e.hidden=e!=el)}
 [[emo,['😂','🤣','😎','😡','😭','😍','👏','🔥','🙏','😜']],[quick,['Jaldi chalo!','Maza aa gaya','Arre yaar!','Good game','Mat kaato bhai']]].forEach(([box,a])=>a.forEach(t=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>chat(t);box.append(b)}));
@@ -207,16 +222,16 @@ async function ship(p,id){await p.setLocalDescription();await new Promise(r=>set
 function voice(){others().forEach(id=>{const p=pcs[id];if(me_<id&&(!p||p.connectionState!='connected'&&Date.now()-p.born>15000)){const n=newPc(id);n.addTransceiver(stream?stream.getAudioTracks()[0]:'audio');ship(n,id)}})}
 async function signal(m){if(m.d.type=='offer'){const p=newPc(m.f);await p.setRemoteDescription(m.d);const t=p.getTransceivers()[0];t.direction='sendrecv';if(stream)await t.sender.replaceTrack(stream.getAudioTracks()[0]);await ship(p,m.f)}
  else if(pcs[m.f]?.signalingState=='have-local-offer')await pcs[m.f].setRemoteDescription(m.d)}
-const can=(p,k)=>{const v=S.tok[p][k];return v<0?S.dice==6:v+S.dice<=56};
-function next(){S.rolled=false;S.turn=(S.turn+1)%S.n}
+const can=(p,k)=>{if(S.void)return false;const v=S.tok[p][k];return v<0?S.dice==6:v+S.dice<=56};
+function next(){S.rolled=S.void=false;S.six=0;S.turn=(S.turn+1)%S.n}
 function act(m,p){if(p<0||p!=S.turn||S.players.length<S.n||S.win!==null)return;
- if(m.t=='roll'&&!S.rolled){S.dice=1+Math.random()*6|0;S.rolled=true;S.by=S.turn;sync({roll:1})}
+ if(m.t=='roll'&&!S.rolled){S.dice=1+Math.random()*6|0;S.rolled=true;S.by=S.turn;S.six=S.dice==6?(S.six||0)+1:0;S.void=S.six==3;sync({roll:1})}
  if(m.t=='move'&&S.rolled&&can(p,m.k)){const v=S.tok[p][m.k],to=v<0?0:v+S.dice,c=S.players[p].color,ev={};S.tok[p][m.k]=to;
   if(to<51){const g=(c*13+to)%52;if(!SAFE.includes(g))S.players.forEach((q,j)=>{if(j!=p)S.tok[j].forEach((w,k)=>{if(w>=0&&w<51&&(q.color*13+w)%52==g){S.tok[j][k]=-1;ev.kill=j+1,(ev.hit=ev.hit||[]).push(j*4+k),ev.by=p*4+m.k}})})}
   if(to==56){ev.home=1;if(S.tok[p].every(w=>w==56)){S.win=p;ev.win=1}}
   if(S.win===null){if(S.dice==6||ev.kill||ev.home)S.rolled=false;else next()}sync(ev)}}
 const LINES={kill:'Faaaaaaaaah',home:'bahut maza aaria hai yaha dil garden garden ho ria hai',win:'kabhi kabhi lagta hai apunich bhagwan hai',lose:'mujhe ghar jana hai'};
-function play(k){new Audio(k+'.mp3').play().catch(()=>window.Android&&Android.say(LINES[k]))}
+function play(k){Object.assign(new Audio(k+'.mp3'),{volume:.7}).play().catch(()=>window.Android&&Android.say(LINES[k]))}
 function finish(){if(!result.hidden||mine<0)return;S.win==mine?stat.won++:stat.lost++;localStorage.stat=JSON.stringify(stat);
  const sum=i=>S.tok[i].reduce((a,v)=>a+v+1,0);result.innerHTML='<h1>🎉 Badhai ho! 🎉</h1>';
  [...S.players.keys()].sort((a,b)=>(b==S.win)-(a==S.win)||sum(b)-sum(a)).forEach((i,r)=>{const d=document.createElement('div');d.className='chip';const im=new Image();im.src=S.players[i].pic;d.append(['👑 1','2','3','4'][r]+' ',im,S.players[i].name);result.append(d)});
@@ -234,7 +249,7 @@ function render(){lobby.hidden=S.players.length>=S.n;rc.textContent=S.code;slots
    if(!online(p.id))d.insertAdjacentHTML('beforeend','<span class="off">OFFLINE 🤖</span>');
    const on=i==S.by?[[4],[0,8],[0,4,8],[0,2,6,8],[0,2,4,6,8],[0,2,3,5,6,8]][S.dice-1]||[]:[4],die=document.createElement('div');die.className='die'+(i==S.turn&&S.players.length==S.n?' on':'')+(i==S.by&&rollV==S.v?' roll':'');
    die.innerHTML='<b>'+[0,1,2,3,4,5,6,7,8].map(x=>`<i class="${on.includes(x)?'d':''}"></i>`).join('')+'</b>';die.onclick=()=>i==mine&&i==S.turn&&!S.rolled&&send({t:'roll'});w.append(d,die)})})}
- info.textContent=S.win!==null?S.players[S.win].name+' jeet gaya! 🏆':S.players.length<S.n?`Room code ${S.code}: ${S.players.length}/${S.n} aaye`:S.turn==mine?'Aapki baari':S.players[S.turn].name+' ki baari';
+ if(S.void)setTimeout(()=>info.textContent='Teesra 6 cancel! 🚫');info.textContent=S.win!==null?S.players[S.win].name+' jeet gaya! 🏆':S.players.length<S.n?`Room code ${S.code}: ${S.players.length}/${S.n} aaye`:S.turn==mine?'Aapki baari':S.players[S.turn].name+' ki baari';
  
  S.tok.forEach((ts,i)=>ts.forEach((v,k)=>{const id=i*4+k,c=S.players[i].color;let e=els[id];
   if(!e){e=els[id]=document.createElement('div');e.className='t';e.style.setProperty('--c',`var(--${COL[c]})`);e.cur=v;e.c=c;e.k=k;e.innerHTML=MAN;e.onclick=()=>send({t:'move',k});board.append(e);put(e,c,v,k)}
@@ -247,5 +262,5 @@ function layout(){const g={};els.forEach(e=>e&&e.pos&&(g[e.pos]=g[e.pos]||[]).pu
   a.forEach((e,i)=>{const inRow=Math.min(cols,n-Math.floor(i/cols)*cols),dx=(i%cols-(inRow-1)/2)*z*.72,dy=(Math.floor(i/cols)-(rows-1)/2)*z*.72;
    e.style.transform=`translate(${(e.pos[0]+dx)*100}%,${(e.pos[1]+dy)*100}%) scale(${z})`})})}
 code_.value=localStorage.room||'';who.textContent=nm.value||'Profile';
-fetch(`https://api.github.com/repos/${REPO}/releases/latest`).then(r=>r.json()).then(j=>{if(+String(j.tag_name).slice(1)>VER){upd.hidden=false;upd.onclick=()=>gh(j.html_url)}}).catch(()=>{});
+check();
 </script>
